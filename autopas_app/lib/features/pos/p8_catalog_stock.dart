@@ -88,34 +88,49 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.name,
-                                  style: bodyStyle(
-                                    size: 14,
-                                    weight: FontWeight.w600,
-                                    color: AutoPasColors.ink,
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        P10AddItemScreen(existing: item),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item.tracksStock
-                                      ? '${item.sku} · ${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
-                                      : '${item.sku} · ${item.durationMin} menit · ${formatRupiah(item.price)}',
-                                  style: bodyStyle(
-                                    size: 11.5,
-                                    weight: item.isLowStock
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: item.isLowStock
-                                        ? AutoPasColors.warn
-                                        : AutoPasColors.textMuted,
-                                    tabular: true,
+                                );
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.isActive
+                                        ? item.name
+                                        : '${item.name} · Nonaktif',
+                                    style: bodyStyle(
+                                      size: 14,
+                                      weight: FontWeight.w600,
+                                      color: item.isActive
+                                          ? AutoPasColors.ink
+                                          : AutoPasColors.textMuted,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.tracksStock
+                                        ? '${item.sku} · ${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
+                                        : '${item.sku} · ${item.durationMin} menit · ${formatRupiah(item.price)}',
+                                    style: bodyStyle(
+                                      size: 11.5,
+                                      weight: item.isLowStock
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                      color: item.isLowStock
+                                          ? AutoPasColors.warn
+                                          : AutoPasColors.textMuted,
+                                      tabular: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),

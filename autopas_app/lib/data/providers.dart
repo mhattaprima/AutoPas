@@ -98,6 +98,11 @@ class AppStateNotifier extends AsyncNotifier<AutoPasSnapshot> {
     await refresh();
   }
 
+  Future<void> deleteCatalogItem(String itemId) async {
+    await _repo.deleteCatalogItem(itemId);
+    await refresh();
+  }
+
   Future<TransactionRecord> completeTransaction({
     required String customerId,
     required String vehicleId,

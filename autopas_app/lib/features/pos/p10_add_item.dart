@@ -84,6 +84,30 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _confirmDelete(CatalogItem existing) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Item?'),
+        content: Text('Hapus "${existing.name}" dari katalog?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AutoPasColors.crimson),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(appStateProvider.notifier).deleteCatalogItem(existing.id);
+    if (mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -223,9 +247,29 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
             child: SafeArea(
               top: false,
-              child: AutoPasButton.primary(
-                label: 'Simpan ke Katalog',
-                onPressed: _save,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.existing != null) ...[
+                    OutlinedButton(
+                      onPressed: () => _confirmDelete(widget.existing!),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AutoPasColors.crimson,
+                        side: const BorderSide(color: AutoPasColors.crimson),
+                        minimumSize: const Size(double.infinity, 44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('Hapus Item'),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  AutoPasButton.primary(
+                    label: 'Simpan ke Katalog',
+                    onPressed: _save,
+                  ),
+                ],
               ),
             ),
           ),

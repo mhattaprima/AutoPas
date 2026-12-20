@@ -45,6 +45,8 @@ abstract class AutoPasRepository {
 
   Future<CatalogItem> adjustStock(String itemId, int delta);
 
+  Future<void> deleteCatalogItem(String itemId);
+
   Future<TransactionRecord> completeTransaction({
     required String customerId,
     required String vehicleId,
@@ -293,6 +295,16 @@ class InMemoryAutoPasRepository implements AutoPasRepository {
     if (updated == null) throw StateError('Item katalog tidak ditemukan.');
     _state = _state.copyWith(catalog: next);
     return updated;
+  }
+
+  @override
+  Future<void> deleteCatalogItem(String itemId) async {
+    if (!_state.catalog.any((c) => c.id == itemId)) {
+      throw StateError('Item katalog tidak ditemukan.');
+    }
+    _state = _state.copyWith(
+      catalog: _state.catalog.where((c) => c.id != itemId).toList(),
+    );
   }
 
   @override
@@ -793,6 +805,23 @@ class SupabaseAutoPasRepository implements AutoPasRepository {
           : OilPreset.fromId(row['default_oil_preset'] as String?),
       isActive: row['is_active'] as bool? ?? true,
     );
+  }
+
+  @override
+  Future<void> deleteCatalogItem(String itemId) async {
+    try {
+      await _client.from('catalog_items').delete().eq('id', itemId);
+    } on PostgrestException catch (e) {
+      // shortcut: FK-referenced items deactivate instead of hard-delete to preserve receipt history
+      if (e.code == '23503') {
+        await _client
+            .from('catalog_items')
+            .update({'is_active': false})
+            .eq('id', itemId);
+      } else {
+        rethrow;
+      }
+    }
   }
 
   @override
