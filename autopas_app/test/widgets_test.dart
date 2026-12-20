@@ -1,15 +1,16 @@
 import 'package:autopas_app/core/theme.dart';
 import 'package:autopas_app/core/widgets.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:autopas_app/data/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Red Anti-Collision Rule holds for StatusPill and AutoPasButton',
+  testWidgets('v2 Papan Tarif tokens render light ground, dot status, and crimson CTA',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -18,7 +19,7 @@ void main() {
           body: Column(
             children: [
               const PlateBadge('N 1428 YF'),
-              StatusPill.overdue('LEWAT JADWAL'),
+              StatusDotLabel.fromOilStatus(OilStatus.overdue, 'LEWAT JADWAL'),
               AutoPasButton.primary(
                 label: 'Simpan & Bayar',
                 onPressed: () {},
@@ -29,18 +30,11 @@ void main() {
       ),
     );
 
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, isNull); // inherits theme scaffold ground
+    expect(buildAutoPasTheme().scaffoldBackgroundColor, AutoPasColors.ground);
     expect(find.text('N 1428 YF'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
-
-    final pillContainer = tester.widget<Container>(
-      find.ancestor(
-        of: find.text('LEWAT JADWAL'),
-        matching: find.byType(Container),
-      ).first,
-    );
-    final pillDeco = pillContainer.decoration as BoxDecoration;
-    expect(pillDeco.color, AutoPasColors.dangerBg);
-    expect(pillDeco.color, isNot(AutoPasColors.crimson));
+    expect(find.text('LEWAT JADWAL'), findsOneWidget);
 
     final btn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
     expect(

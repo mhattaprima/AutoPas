@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../core/wa.dart';
@@ -22,41 +22,38 @@ class C8WorkshopInfoScreen extends ConsumerWidget {
 
     return Column(
       children: [
-        DarkScreenHeader(
-          title: 'Bengkel & Akun',
-          subtitle: 'Teaching Factory TKRO · SMK Negeri Pasirian',
-          topRow: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const AutoPasWordmark(onDark: true, size: 19),
-              StatusPill.gold('WIDYA MARGATAMA'),
-            ],
-          ),
+        V2TopBar(
+          title: Text('Bengkel & Akun', style: headingStyle(size: 22)),
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
-              SectionCard(
+              Padding(
+                padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
                     Image.asset(
                       'assets/images/smkn_pasirian.png',
-                      width: 56,
-                      height: 68,
+                      width: 50,
+                      height: 64,
                       fit: BoxFit.contain,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Bengkel Mobil AutoPas',
-                              style: headingStyle(size: 16)),
+                              style: headingStyle(size: 19)),
                           const SizedBox(height: 3),
                           Text(
-                            'Jl. Raya Condro, Pasirian, Kab. Lumajang\nSenin–Jumat · 07.30–15.00 WIB',
-                            style: bodyStyle(size: 12.5, height: 1.4),
+                            'Teaching Factory TKRO · SMKN Pasirian\nJl. Raya Condro, Pasirian, Lumajang',
+                            style: bodyStyle(
+                              size: 12.5,
+                              color: AutoPasColors.textMuted,
+                              height: 1.4,
+                            ),
                           ),
                         ],
                       ),
@@ -64,42 +61,33 @@ class C8WorkshopInfoScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              SectionCard(
+              const Hairline(),
+              _infoRow('Jam Operasional', 'Sen–Jum · 07:30–15:00 WIB'),
+              const Hairline(),
+              _infoRow(
+                'Akun WhatsApp',
+                customer == null
+                    ? '-'
+                    : '${customer.name} · ${formatWaDisplay(customer.phoneWa)}',
+              ),
+              const Hairline(),
+              Padding(
+                padding: const EdgeInsets.all(20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('AKUN WHATSAPP',
-                        style: headingStyle(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AutoPasColors.textSecondary,
-                        )),
-                    const SizedBox(height: 8),
-                    Text(customer?.name ?? '-', style: headingStyle(size: 16)),
-                    const SizedBox(height: 2),
-                    Text(
-                      customer == null
-                          ? '-'
-                          : formatWaDisplay(customer.phoneWa),
-                      style: bodyStyle(size: 13, tabular: true),
+                    if (onBackToLauncher != null) ...[
+                      AutoPasButton.outline(
+                        label: 'Kembali ke Pilih Mode (Demo)',
+                        onPressed: onBackToLauncher,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    AutoPasButton.ink(
+                      label: 'Keluar Akun',
+                      onPressed: onLogout,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-              if (onBackToLauncher != null) ...[
-                AutoPasButton.outline(
-                  label: 'Kembali ke Pilih Mode (Demo)',
-                  icon: Icons.swap_horiz_rounded,
-                  onPressed: onBackToLauncher,
-                ),
-                const SizedBox(height: 8),
-              ],
-              AutoPasButton.carbon(
-                label: 'Keluar Akun',
-                icon: Icons.logout_rounded,
-                onPressed: onLogout,
               ),
             ],
           ),
@@ -107,4 +95,24 @@ class C8WorkshopInfoScreen extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _infoRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label,
+                style: bodyStyle(size: 13, color: AutoPasColors.textMuted)),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: headingStyle(size: 13.5, tabular: true),
+              ),
+            ),
+          ],
+        ),
+      );
 }

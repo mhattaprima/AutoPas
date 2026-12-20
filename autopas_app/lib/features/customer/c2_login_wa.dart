@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../core/wa.dart';
@@ -84,33 +84,33 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const AutoPasWordmark(onDark: true, size: 19),
-                StatusPill.gold('CUSTOMER'),
-              ],
+          V2TopBar(
+            title: Text(
+              'Masuk WhatsApp',
+              style: headingStyle(size: 20, weight: FontWeight.w700),
             ),
-            title: 'Masuk dengan Nomor WA',
-            subtitle:
-                'Gunakan nomor WhatsApp yang didaftarkan di kasir SMKN Pasirian agar mobil & pengingat oli otomatis muncul.',
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        'Gunakan nomor WA yang didaftarkan di kasir SMKN Pasirian agar mobil & riwayat nota langsung muncul.',
+                        style: bodyStyle(size: 13.5, height: 1.4),
+                      ),
+                      const SizedBox(height: 18),
                       AppInputField(
                         key: const Key('c2_name_field'),
                         label: 'Nama Pelanggan',
                         controller: _nameCtrl,
                         hint: 'Contoh: Budi Santoso',
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       AppInputField(
                         key: const Key('c2_wa_field'),
                         label: 'Nomor WhatsApp Aktif',
@@ -119,7 +119,7 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
                         hint: '812-3456-7890',
                         keyboardType: TextInputType.phone,
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       AutoPasButton.primary(
                         label: _otpSent ? 'Kirim Ulang OTP' : 'Kirim Kode OTP',
                         onPressed: _sendOtp,
@@ -127,8 +127,9 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                SectionCard(
+                const Hairline(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -136,21 +137,21 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'KODE VERIFIKASI (OTP 6 DIGIT)',
+                              'Kode Verifikasi 6 Digit',
                               overflow: TextOverflow.ellipsis,
-                              style: headingStyle(
-                                size: 11,
-                                weight: FontWeight.w700,
-                                color: AutoPasColors.textSecondary,
+                              style: bodyStyle(
+                                size: 12.5,
+                                weight: FontWeight.w600,
+                                color: AutoPasColors.ink,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             _otpSent ? 'Demo: 123456' : 'Menunggu OTP',
-                            style: headingStyle(
-                              size: 11,
-                              weight: FontWeight.w700,
+                            style: bodyStyle(
+                              size: 12,
+                              weight: FontWeight.w600,
                               color: AutoPasColors.crimson,
                               tabular: true,
                             ),
@@ -165,8 +166,8 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
                         maxLength: 6,
                         textAlign: TextAlign.center,
                         style: headingStyle(
-                          size: 22,
-                          weight: FontWeight.w800,
+                          size: 24,
+                          weight: FontWeight.w700,
                           tabular: true,
                         ),
                         decoration: const InputDecoration(
@@ -181,44 +182,40 @@ class _C2LoginWaScreenState extends ConsumerState<C2LoginWaScreen> {
                           style: bodyStyle(
                             size: 12,
                             weight: FontWeight.w600,
-                            color: AutoPasColors.dangerFg,
+                            color: AutoPasColors.crimson,
                           ),
                         ),
                       ],
-                      const SizedBox(height: 12),
-                      AutoPasButton.carbon(
-                        label: _loading ? 'Memverifikasi...' : 'Verifikasi & Masuk',
-                        onPressed: (_otpSent && !_loading) ? _verifyAndLogin : null,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AutoPasColors.safeBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.verified_user_outlined,
-                          color: AutoPasColors.safeFg, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Data mobil & riwayat nota Anda hanya terhubung ke nomor WhatsApp ini. Mode OTP demo aktif selama menggunakan wa.me gratis.',
-                          style: bodyStyle(
-                            size: 12,
-                            color: AutoPasColors.safeFg,
-                            height: 1.35,
-                          ),
-                        ),
+                      const SizedBox(height: 14),
+                      AutoPasButton.ink(
+                        label: _loading
+                            ? 'Memverifikasi...'
+                            : 'Verifikasi & Masuk',
+                        onPressed:
+                            (_otpSent && !_loading) ? _verifyAndLogin : null,
                       ),
                     ],
                   ),
                 ),
               ],
+            ),
+          ),
+          const Hairline(),
+          Container(
+            width: double.infinity,
+            color: AutoPasColors.tonal,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: SafeArea(
+              top: false,
+              child: Text(
+                'Mode OTP demo aktif selama menggunakan wa.me gratis. Data mobil & nota hanya terhubung ke nomor WhatsApp ini.',
+                style: bodyStyle(
+                  size: 12,
+                  weight: FontWeight.w500,
+                  color: AutoPasColors.safe,
+                  height: 1.4,
+                ),
+              ),
             ),
           ),
         ],

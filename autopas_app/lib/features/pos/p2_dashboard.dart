@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -28,7 +28,6 @@ class P2DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final snap = ref.watch(appStateProvider).value;
-    final cashier = ref.watch(posCashierProvider);
     if (snap == null) return const Center(child: CircularProgressIndicator());
 
     final today = dateOnly(DateTime.now());
@@ -40,11 +39,13 @@ class P2DashboardScreen extends ConsumerWidget {
         .where((t) => t.paymentMethod == PaymentMethod.cash)
         .fold<int>(0, (s, t) => s + t.total);
 
-    final activeQueueCount =
-        snap.queue.where((q) => q.status != QueueStatus.done).length;
+    final waitingCount =
+        snap.queue.where((q) => q.status == QueueStatus.waiting).length;
+    final workingCount =
+        snap.queue.where((q) => q.status == QueueStatus.working).length;
     final lowStockCount = snap.catalog.where((c) => c.isLowStock).length;
 
-    final overdueList = <(Vehicle, Customer, OilEvaluation)>[];
+    final dueOil = <(Vehicle, Customer, OilEvaluation)>[];
     for (final v in snap.vehicles) {
       final rem = snap.reminderForVehicle(v.id);
       if (rem == null) continue;
@@ -53,270 +54,326 @@ class P2DashboardScreen extends ConsumerWidget {
         currentOdometerKm: v.lastOdometerKm,
         today: today,
       );
-      if (ev.status == OilStatus.overdue) {
+      if (ev.status != OilStatus.safe) {
         final cust = snap.customerById(v.customerId);
-        if (cust != null) overdueList.add((v, cust, ev));
+        if (cust != null) dueOil.add((v, cust, ev));
       }
     }
 
+    final activeQueue =
+        snap.queue.where((q) => q.status != QueueStatus.done).take(3).toList();
+
     return Column(
       children: [
-        DarkScreenHeader(
-          topRow: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        V2TopBar(
+          showAnchor: false,
+          title: Row(
             children: [
-              const AutoPasWordmark(onDark: true, size: 19),
-              StatusPill.gold('POS'),
+              Image.asset(
+                'assets/images/smkn_pasirian.png',
+                width: 19,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 6),
+              const AutoPasWordmark(size: 22),
+              Flexible(
+                child: Text(
+                  ' · Kasir',
+                  overflow: TextOverflow.ellipsis,
+                  style: headingStyle(
+                    size: 17,
+                    weight: FontWeight.w400,
+                    color: AutoPasColors.textMuted,
+                  ),
+                ),
+              ),
             ],
           ),
-          title: 'Ringkasan Hari Ini',
-          subtitle: '$cashier · Teaching Factory SMKN Pasirian',
-          bottom: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AutoPasColors.carbonSurface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AutoPasColors.carbonBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'TOTAL OMZET HARI INI',
-                  style: headingStyle(
-                    size: 10.5,
-                    weight: FontWeight.w700,
-                    color: AutoPasColors.onDarkMuted,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  formatRupiah(totalOmzet),
-                  style: headingStyle(
-                    size: 28,
-                    weight: FontWeight.w800,
-                    color: AutoPasColors.onDark,
-                    tabular: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SplitPill(
-                        label: 'QRIS',
-                        value: formatRupiah(qrisOmzet),
-                        dotColor: const Color(0xFF38BDF8),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _SplitPill(
-                        label: 'Tunai',
-                        value: formatRupiah(cashOmzet),
-                        dotColor: const Color(0xFF4ADE80),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          trailing: Text(
+            formatDateId(DateTime.now()),
+            style: bodyStyle(
+              size: 12,
+              weight: FontWeight.w500,
+              color: AutoPasColors.textMuted,
+              tabular: true,
             ),
           ),
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _KpiTile(
-                      label: 'Antrian',
-                      value: '$activeQueueCount',
-                      onTap: onOpenQueue,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      formatRupiah(totalOmzet),
+                      style: headingStyle(
+                        size: 46,
+                        letterSpacing: -1,
+                        tabular: true,
+                        height: 1.0,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _KpiTile(
-                      label: 'Lewat Oli',
-                      value: '${overdueList.length}',
-                      highlight: overdueList.isNotEmpty,
-                      onTap: onOpenQueue,
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          'QRIS  ${formatRupiah(qrisOmzet)}',
+                          style: bodyStyle(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.textSecondary,
+                            tabular: true,
+                          ),
+                        ),
+                        Text(
+                          'Tunai  ${formatRupiah(cashOmzet)}',
+                          style: bodyStyle(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.textSecondary,
+                            tabular: true,
+                          ),
+                        ),
+                        Text(
+                          '${snap.transactions.length} nota',
+                          style: bodyStyle(
+                            size: 13,
+                            color: AutoPasColors.textMuted,
+                            tabular: true,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _KpiTile(
-                      label: 'Stok Tipis',
-                      value: '$lowStockCount',
-                      onTap: onOpenCatalog,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: AutoPasButton.outline(
+              const Hairline(anchor: true),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AutoPasButton.primary(
+                        label: 'Kasir POS',
+                        onPressed: onOpenCashier,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    AutoPasButton.outline(
                       label: '+ Walk-in',
-                      icon: Icons.person_add_alt_1_rounded,
+                      expand: false,
                       onPressed: onOpenWalkIn,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AutoPasButton.primary(
-                      label: 'Kasir POS',
-                      icon: Icons.point_of_sale_rounded,
-                      onPressed: onOpenCashier,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              Text('Perlu Diingatkan (Lewat Jadwal Oli)',
-                  style: headingStyle(size: 14.5)),
-              const SizedBox(height: 8),
-              if (overdueList.isEmpty)
-                SectionCard(
-                  child: Text('Semua kendaraan terjadwal masih aman.',
+              const Hairline(),
+              _sectionHeader('Perlu Ganti Oli', '${dueOil.length} kendaraan'),
+              const Hairline(),
+              if (dueOil.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text('Semua kendaraan terjadwal aman.',
                       style: bodyStyle(size: 13)),
                 )
               else
-                for (final entry in overdueList)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: UrgentAlertCard(
-                      title: '${entry.$1.plateNo} · ${entry.$2.name}',
-                      subtitle: entry.$3.remainingKm <= 0
-                          ? 'Lewat ${formatKm(entry.$3.remainingKm.abs())} dari jadwal'
-                          : 'Lewat ${entry.$3.remainingDays.abs()} hari dari jadwal',
-                      trailing: TextButton(
-                        onPressed: () =>
-                            onSendReminderWa(entry.$1, entry.$2, entry.$3),
-                        style: TextButton.styleFrom(
-                          backgroundColor: AutoPasColors.surface,
-                          foregroundColor: AutoPasColors.safeFg,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          minimumSize: const Size(0, 34),
-                        ),
-                        child: Text(
-                          'WA',
-                          style: headingStyle(
-                            size: 12,
-                            weight: FontWeight.w800,
-                            color: AutoPasColors.safeFg,
+                for (final entry in dueOil.take(2)) ...[
+                  InkWell(
+                    onTap: () => onSendReminderWa(entry.$1, entry.$2, entry.$3),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 88,
+                            child: Text(
+                              entry.$1.plateNo,
+                              style: headingStyle(size: 15, tabular: true),
+                            ),
                           ),
-                        ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  entry.$2.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 13,
+                                    weight: FontWeight.w600,
+                                    color: AutoPasColors.ink,
+                                  ),
+                                ),
+                                Text(
+                                  '${entry.$1.model} · ${formatKm(entry.$1.lastOdometerKm)}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 11.5,
+                                    color: AutoPasColors.textMuted,
+                                    tabular: true,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          StatusDotLabel.fromOilStatus(
+                            entry.$3.status,
+                            entry.$3.remainingKm <= 0
+                                ? '${entry.$3.remainingKm} km'
+                                : '${entry.$3.remainingKm} km',
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                  const Hairline(),
+                ],
+              _sectionHeader('Antrian Aktif', '${activeQueue.length} kendaraan'),
+              const Hairline(),
+              for (final q in activeQueue) ...[
+                Builder(builder: (_) {
+                  final v = snap.vehicleById(q.vehicleId);
+                  final c = snap.customerById(q.customerId);
+                  return InkWell(
+                    onTap: onOpenQueue,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 88,
+                            child: Text(
+                              v?.plateNo ?? '-',
+                              style: headingStyle(size: 15, tabular: true),
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  q.complaint,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 13,
+                                    weight: FontWeight.w600,
+                                    color: AutoPasColors.ink,
+                                  ),
+                                ),
+                                Text(
+                                  '${q.source == QueueSource.walkinNoApp ? 'Tanpa App' : 'App'} · ${c?.name ?? '-'}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 11.5,
+                                    color: AutoPasColors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          q.status == QueueStatus.working
+                              ? const StatusDotLabel(
+                                  label: 'Kerja',
+                                  color: AutoPasColors.ink,
+                                )
+                              : Text(
+                                  'Tunggu',
+                                  style: bodyStyle(
+                                    size: 12,
+                                    weight: FontWeight.w500,
+                                    color: AutoPasColors.textMuted,
+                                  ),
+                                ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+                const Hairline(),
+              ],
+            ],
+          ),
+        ),
+        const Hairline(),
+        Container(
+          color: AutoPasColors.tonal,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Row(
+            children: [
+              _stat('Menunggu', waitingCount, AutoPasColors.ink, onOpenQueue),
+              _stat('Dikerjakan', workingCount, AutoPasColors.ink, onOpenQueue),
+              _stat(
+                'Stok Tipis',
+                lowStockCount,
+                lowStockCount > 0 ? AutoPasColors.warn : AutoPasColors.ink,
+                onOpenCatalog,
+              ),
             ],
           ),
         ),
       ],
     );
   }
-}
 
-class _SplitPill extends StatelessWidget {
-  const _SplitPill({
-    required this.label,
-    required this.value,
-    required this.dotColor,
-  });
-
-  final String label;
-  final String value;
-  final Color dotColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AutoPasColors.carbon,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AutoPasColors.carbonBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              '$label · $value',
-              style: headingStyle(
-                size: 11.5,
-                weight: FontWeight.w700,
-                color: AutoPasColors.onDark,
-                tabular: true,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KpiTile extends StatelessWidget {
-  const _KpiTile({
-    required this.label,
-    required this.value,
-    this.highlight = false,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final bool highlight;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: SectionCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        color: highlight ? AutoPasColors.dangerBg : AutoPasColors.surface,
-        borderColor: highlight ? const Color(0xFFFECACA) : AutoPasColors.border,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _sectionHeader(String title, String count) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+        child: Row(
           children: [
-            Text(
-              value,
-              style: headingStyle(
-                size: 22,
-                weight: FontWeight.w800,
-                color: highlight
-                    ? AutoPasColors.dangerFg
-                    : AutoPasColors.textPrimary,
-                tabular: true,
+            Expanded(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: headingStyle(size: 16),
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(width: 8),
             Text(
-              label,
+              count,
               style: bodyStyle(
-                size: 11.5,
-                weight: FontWeight.w600,
-                color: highlight
-                    ? AutoPasColors.dangerFg
-                    : AutoPasColors.textSecondary,
+                size: 12,
+                weight: FontWeight.w500,
+                color: AutoPasColors.textMuted,
+                tabular: true,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
+      );
+
+  Widget _stat(String label, int val, Color color, VoidCallback onTap) =>
+      Expanded(
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$val',
+                  style: headingStyle(size: 24, color: color, tabular: true)),
+              Text(label,
+                  style: bodyStyle(
+                    size: 11.5,
+                    weight: FontWeight.w500,
+                    color: AutoPasColors.textMuted,
+                  )),
+            ],
+          ),
+        ),
+      );
 }

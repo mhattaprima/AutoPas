@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -29,111 +29,133 @@ class P7SuccessScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: StatusPill.safe('TRANSAKSI BERHASIL'),
-            title: formatRupiah(transaction.total),
-            subtitle:
-                '${transaction.invoiceNo} · $payLabel · ${vehicle?.plateNo ?? '-'}',
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const StatusDotLabel(
+                    label: 'Transaksi Berhasil',
+                    color: AutoPasColors.safe,
+                    dotSize: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    formatRupiah(transaction.total),
+                    style: headingStyle(size: 48, tabular: true, height: 1.0),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${transaction.invoiceNo} · $payLabel · ${vehicle?.plateNo ?? '-'}',
+                    style: bodyStyle(
+                      size: 13,
+                      color: AutoPasColors.textMuted,
+                      tabular: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
+          const Hairline(anchor: true),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('RINGKASAN PEMBAYARAN',
-                          style: headingStyle(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AutoPasColors.textSecondary,
-                          )),
-                      const SizedBox(height: 10),
-                      _row('Pelanggan', customer?.name ?? '-'),
-                      _row('Odometer', formatKm(transaction.odometerKm)),
-                      _row('Metode', payLabel),
-                      if (transaction.paymentMethod == PaymentMethod.cash)
-                        _row('Kembalian',
-                            formatRupiah(transaction.changeAmount)),
-                      const SizedBox(height: 6),
-                      StatusPill(
-                        label: customer?.hasAppAccount == true
-                            ? 'TERSINKRON KE AUTOPAS CUSTOMER'
-                            : 'PELANGGAN TANPA APP (KIRIM WA)',
-                        backgroundColor: customer?.hasAppAccount == true
-                            ? AutoPasColors.safeBg
-                            : AutoPasColors.warnBg,
-                        foregroundColor: customer?.hasAppAccount == true
-                            ? AutoPasColors.safeFg
-                            : AutoPasColors.warnFg,
-                      ),
-                    ],
-                  ),
+                _row('Pelanggan', customer?.name ?? '-'),
+                const Hairline(),
+                _row('Odometer', formatKm(transaction.odometerKm)),
+                const Hairline(),
+                if (transaction.paymentMethod == PaymentMethod.cash) ...[
+                  _row('Kembalian', formatRupiah(transaction.changeAmount),
+                      valueColor: AutoPasColors.safe),
+                  const Hairline(),
+                ],
+                _row(
+                  'Sinkronisasi',
+                  customer?.hasAppAccount == true
+                      ? 'AutoPas Customer aktif'
+                      : 'Tanpa App (kirim WA)',
+                  valueColor: customer?.hasAppAccount == true
+                      ? AutoPasColors.safe
+                      : AutoPasColors.warn,
                 ),
-                if (nextOil != null) ...[
-                  const SizedBox(height: 12),
-                  SectionCard(
-                    color: AutoPasColors.warnBg,
-                    borderColor: const Color(0xFFFDE68A),
+                const Hairline(),
+                if (nextOil != null)
+                  Container(
+                    width: double.infinity,
+                    color: AutoPasColors.tonal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('PENGINGAT OLI DIPERBARUI',
-                            style: headingStyle(
-                              size: 11,
-                              weight: FontWeight.w800,
-                              color: AutoPasColors.warnFg,
-                            )),
-                        const SizedBox(height: 4),
+                        Text(
+                          'Pengingat Oli Diperbarui',
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.warn,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
                         Text(
                           nextOil,
-                          style: headingStyle(
-                            size: 15,
-                            weight: FontWeight.w800,
-                            color: AutoPasColors.warnFg,
-                            tabular: true,
-                          ),
+                          style: headingStyle(size: 18, tabular: true),
                         ),
                       ],
                     ),
                   ),
-                ],
-                const SizedBox(height: 16),
-                AutoPasButton.whatsapp(
-                  label: 'Kirim Nota via WhatsApp',
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => P7bWhatsappPreviewScreen(
-                          title: 'Kirim Nota WhatsApp',
-                          customerName: customer?.name ?? 'Pelanggan',
-                          phoneWa: customer?.phoneWa ?? '',
-                          messageBuilder: (includeInvite) =>
-                              buildReceiptWaMessage(
+              ],
+            ),
+          ),
+          const Hairline(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  AutoPasButton.whatsapp(
+                    label: 'Kirim Nota via WhatsApp',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => P7bWhatsappPreviewScreen(
+                            title: 'Kirim Nota WhatsApp',
                             customerName: customer?.name ?? 'Pelanggan',
-                            invoiceNo: transaction.invoiceNo,
-                            vehicleLabel: vehicle?.displayName ?? '-',
-                            plateNo: vehicle?.plateNo ?? '-',
-                            odometerKm: transaction.odometerKm,
-                            total: transaction.total,
-                            paymentLabel: payLabel,
-                            nextOilSummary: nextOil,
-                            includeAppInvite: includeInvite,
+                            phoneWa: customer?.phoneWa ?? '',
+                            messageBuilder: (includeInvite) =>
+                                buildReceiptWaMessage(
+                              customerName: customer?.name ?? 'Pelanggan',
+                              invoiceNo: transaction.invoiceNo,
+                              vehicleLabel: vehicle?.displayName ?? '-',
+                              plateNo: vehicle?.plateNo ?? '-',
+                              odometerKm: transaction.odometerKm,
+                              total: transaction.total,
+                              paymentLabel: payLabel,
+                              nextOilSummary: nextOil,
+                              includeAppInvite: includeInvite,
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 8),
-                AutoPasButton.carbon(
-                  label: 'Selesai & Kembali ke Beranda',
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((r) => r.isFirst),
-                ),
-              ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  AutoPasButton.outline(
+                    label: 'Selesai & Kembali ke Beranda',
+                    height: 46,
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((r) => r.isFirst),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -141,18 +163,23 @@ class P7SuccessScreen extends ConsumerWidget {
     );
   }
 
-  Widget _row(String k, String v) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+  Widget _row(String k, String v, {Color? valueColor}) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(k, style: bodyStyle(size: 12.5)),
-            Text(
-              v,
-              style: headingStyle(
-                size: 13,
-                weight: FontWeight.w700,
-                tabular: true,
+            Text(k,
+                style: bodyStyle(size: 13, color: AutoPasColors.textMuted)),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                v,
+                overflow: TextOverflow.ellipsis,
+                style: headingStyle(
+                  size: 14,
+                  color: valueColor ?? AutoPasColors.ink,
+                  tabular: true,
+                ),
               ),
             ),
           ],

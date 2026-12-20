@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/theme.dart';
@@ -14,7 +14,10 @@ const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<AutoPasRepository> initAutoPasRepository() async {
   if (_supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseAnonKey);
+    await Supabase.initialize(
+      url: _supabaseUrl,
+      publishableKey: _supabaseAnonKey,
+    );
     return SupabaseAutoPasRepository(Supabase.instance.client);
   }
   return InMemoryAutoPasRepository();
@@ -26,7 +29,8 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [repoProvider.overrideWithValue(repo)],
-      child: AutoPasLauncherApp(isSupabaseLive: repo is SupabaseAutoPasRepository),
+      child:
+          AutoPasLauncherApp(isSupabaseLive: repo is SupabaseAutoPasRepository),
     ),
   );
 }
@@ -82,95 +86,96 @@ class _ModeLauncherScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AutoPasColors.carbon,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  StatusPill.gold('TEFA TKRO'),
-                  StatusPill(
-                    label: isSupabaseLive ? 'SUPABASE LIVE' : 'DEMO LOKAL',
-                    backgroundColor: isSupabaseLive
-                        ? AutoPasColors.safeBg
-                        : AutoPasColors.carbonSurface,
-                    foregroundColor: isSupabaseLive
-                        ? AutoPasColors.safeFg
-                        : AutoPasColors.onDarkMuted,
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Center(
-                child: Image.asset(
-                  'assets/images/smkn_pasirian.png',
-                  width: 82,
-                  height: 98,
-                  fit: BoxFit.contain,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Teaching Factory TKRO',
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: AutoPasColors.textMuted,
+                      ),
+                    ),
+                    StatusDotLabel(
+                      label: isSupabaseLive ? 'Supabase Live' : 'Demo Lokal',
+                      color: isSupabaseLive
+                          ? AutoPasColors.safe
+                          : AutoPasColors.warn,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              const Center(child: AutoPasWordmark(onDark: true, size: 34)),
-              const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  'Bengkel Mobil SMK Negeri Pasirian\nWidya Margatama',
-                  textAlign: TextAlign.center,
-                  style: bodyStyle(
-                    size: 13.5,
-                    color: AutoPasColors.onDarkMuted,
-                    height: 1.4,
-                  ),
-                ),
+            ),
+            const Hairline(),
+            const Spacer(),
+            Image.asset(
+              'assets/images/smkn_pasirian.png',
+              width: 78,
+              height: 98,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 14),
+            const AutoPasWordmark(size: 38),
+            const SizedBox(height: 6),
+            Text(
+              'Bengkel Mobil SMK Negeri Pasirian\nWidya Margatama',
+              textAlign: TextAlign.center,
+              style: bodyStyle(
+                size: 13.5,
+                color: AutoPasColors.textMuted,
+                height: 1.45,
               ),
-              const Spacer(),
-              _ModeCard(
-                badge: 'WAJIB PEGAWAI',
-                title: 'AutoPas POS (Kasir)',
-                subtitle:
-                    'Antrian walk-in tanpa app, checkout Tunai/QRIS, katalog jasa & stok, kirim nota wa.me. PIN demo: 123456',
-                icon: Icons.point_of_sale_rounded,
-                accent: AutoPasColors.crimson,
-                onTap: onPickPos,
+            ),
+            const Spacer(),
+            const Hairline(anchor: true),
+            _ModeRow(
+              badge: 'Wajib Pegawai',
+              title: 'AutoPas POS (Kasir)',
+              subtitle:
+                  'Antrian walk-in tanpa app, Tunai/QRIS, katalog jasa & harga, nota wa.me · PIN: 123456',
+              accent: AutoPasColors.crimson,
+              onTap: onPickPos,
+            ),
+            const Hairline(),
+            _ModeRow(
+              badge: 'Opsional Pelanggan',
+              title: 'AutoPas Customer',
+              subtitle:
+                  'Pengingat ganti oli, update odometer manual, riwayat nota digital · OTP: 123456',
+              accent: AutoPasColors.ink,
+              onTap: onPickCustomer,
+            ),
+            const Hairline(),
+            Container(
+              width: double.infinity,
+              color: AutoPasColors.tonal,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              child: Text(
+                'POS & Customer berbagi data real-time selama mode demo lokal.',
+                textAlign: TextAlign.center,
+                style: bodyStyle(size: 12, color: AutoPasColors.textMuted),
               ),
-              const SizedBox(height: 12),
-              _ModeCard(
-                badge: 'OPSIONAL PELANGGAN',
-                title: 'AutoPas Customer',
-                subtitle:
-                    'Pengingat ganti oli, update odometer manual, riwayat nota digital. OTP demo: 123456',
-                icon: Icons.directions_car_rounded,
-                accent: AutoPasColors.gold,
-                onTap: onPickCustomer,
-              ),
-              const SizedBox(height: 18),
-              Center(
-                child: Text(
-                  'Data POS & Customer berbagi state real-time di mode demo.',
-                  style: bodyStyle(
-                    size: 11.5,
-                    color: AutoPasColors.onDarkMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _ModeCard extends StatelessWidget {
-  const _ModeCard({
+class _ModeRow extends StatelessWidget {
+  const _ModeRow({
     required this.badge,
     required this.title,
     required this.subtitle,
-    required this.icon,
     required this.accent,
     required this.onTap,
   });
@@ -178,73 +183,47 @@ class _ModeCard extends StatelessWidget {
   final String badge;
   final String title;
   final String subtitle;
-  final IconData icon;
   final Color accent;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AutoPasColors.carbonSurface,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AutoPasColors.carbonBorder),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: accent, size: 24),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: AutoPasColors.surface,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    badge,
+                    style: bodyStyle(
+                      size: 11.5,
+                      weight: FontWeight.w600,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(title, style: headingStyle(size: 20)),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: bodyStyle(
+                      size: 12.5,
+                      color: AutoPasColors.textMuted,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      badge,
-                      style: headingStyle(
-                        size: 10,
-                        weight: FontWeight.w800,
-                        color: accent,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      title,
-                      style: headingStyle(
-                        size: 16,
-                        weight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: bodyStyle(
-                        size: 12,
-                        color: AutoPasColors.onDarkMuted,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AutoPasColors.onDarkMuted),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            Icon(Icons.arrow_forward_rounded, color: accent, size: 22),
+          ],
         ),
       ),
     );

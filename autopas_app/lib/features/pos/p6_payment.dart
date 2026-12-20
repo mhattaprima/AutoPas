@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -63,105 +63,74 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'Langkah 3/3',
-                  style: headingStyle(
-                    size: 12,
-                    weight: FontWeight.w700,
-                    color: AutoPasColors.gold,
-                  ),
-                ),
-              ],
+          V2TopBar(
+            showBack: true,
+            title: Text('Pembayaran', style: headingStyle(size: 20)),
+            trailing: Text(
+              '3 / 3',
+              style: headingStyle(
+                size: 14,
+                weight: FontWeight.w600,
+                color: AutoPasColors.textMuted,
+                tabular: true,
+              ),
             ),
-            title: 'Pembayaran',
-            subtitle: 'Pilih metode Tunai atau QRIS statis Teaching Factory.',
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final it in items)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text('${it.name} (${it.qty}x)',
-                                    style: bodyStyle(size: 13)),
-                              ),
-                              Text(
-                                formatRupiah(it.lineTotal),
-                                style: headingStyle(
-                                  size: 13,
-                                  weight: FontWeight.w700,
-                                  tabular: true,
-                                ),
-                              ),
-                            ],
+                      Text(
+                        'Total Tagihan · ${items.fold<int>(0, (s, i) => s + i.qty)} item',
+                        style: bodyStyle(
+                          size: 12.5,
+                          weight: FontWeight.w500,
+                          color: AutoPasColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatRupiah(total),
+                          style: headingStyle(
+                            size: 44,
+                            tabular: true,
+                            height: 1.05,
                           ),
                         ),
-                      const Divider(height: 18),
+                      ),
+                      const SizedBox(height: 12),
                       AppInputField(
                         label: 'Diskon (Rp)',
                         controller: _discountCtrl,
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text('Total Tagihan',
-                              style: headingStyle(size: 15)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formatRupiah(total),
-                                  style: headingStyle(
-                                    size: 22,
-                                    weight: FontWeight.w800,
-                                    color: AutoPasColors.crimson,
-                                    tabular: true,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: _methodBtn(PaymentMethod.cash, 'Tunai')),
-                    const SizedBox(width: 8),
-                    Expanded(child: _methodBtn(PaymentMethod.qris, 'QRIS')),
-                  ],
+                const Hairline(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                  child: Row(
+                    children: [
+                      Expanded(child: _methodBtn(PaymentMethod.cash, 'Tunai')),
+                      const SizedBox(width: 8),
+                      Expanded(
+                          child: _methodBtn(PaymentMethod.qris, 'QRIS Statis')),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
                 if (_method == PaymentMethod.cash)
-                  SectionCard(
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -184,10 +153,19 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                             _quickChip('Rp 500rb', 500000),
                           ],
                         ),
-                        const Divider(height: 22),
+                        const SizedBox(height: 16),
+                        const Hairline(),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
-                            Text('Kembalian', style: bodyStyle(size: 13)),
+                            Text(
+                              'Kembalian',
+                              style: bodyStyle(
+                                size: 13.5,
+                                weight: FontWeight.w500,
+                                color: AutoPasColors.textMuted,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Align(
@@ -199,11 +177,10 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                                         ? 'Kurang ${formatRupiah(total - cashReceived)}'
                                         : formatRupiah(change),
                                     style: headingStyle(
-                                      size: 17,
-                                      weight: FontWeight.w800,
+                                      size: 24,
                                       color: change == null
-                                          ? AutoPasColors.dangerFg
-                                          : AutoPasColors.safeFg,
+                                          ? AutoPasColors.crimson
+                                          : AutoPasColors.safe,
                                       tabular: true,
                                     ),
                                   ),
@@ -216,92 +193,102 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                     ),
                   )
                 else
-                  SectionCard(
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     child: Column(
                       children: [
                         Container(
-                          width: 150,
-                          height: 150,
+                          width: 156,
+                          height: 156,
                           decoration: BoxDecoration(
-                            color: AutoPasColors.canvas,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AutoPasColors.borderStrong),
+                            color: AutoPasColors.surface,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AutoPasColors.hairline),
                           ),
                           alignment: Alignment.center,
                           child: const Icon(Icons.qr_code_2_rounded,
-                              size: 112, color: AutoPasColors.carbon),
+                              size: 118, color: AutoPasColors.ink),
                         ),
                         const SizedBox(height: 10),
-                        Text(
-                          'QRIS Statis · SMKN Pasirian TeFa',
-                          style: headingStyle(size: 14),
-                        ),
+                        Text('QRIS Statis · SMKN Pasirian TeFa',
+                            style: headingStyle(size: 15)),
                         const SizedBox(height: 2),
                         Text(
-                          'Pastikan pelanggan sudah scan & konfirmasi nominal ${formatRupiah(total)}.',
+                          'Pastikan pelanggan sudah scan & konfirmasi ${formatRupiah(total)}.',
                           textAlign: TextAlign.center,
-                          style: bodyStyle(size: 12),
+                          style: bodyStyle(
+                            size: 12.5,
+                            color: AutoPasColors.textMuted,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                if (_error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: bodyStyle(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: AutoPasColors.dangerFg,
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      _error!,
+                      style: bodyStyle(
+                        size: 12.5,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.crimson,
+                      ),
                     ),
                   ),
-                ],
-                const SizedBox(height: 14),
-                AutoPasButton.primary(
-                  label: _saving
-                      ? 'Menyimpan Transaksi...'
-                      : 'Selesaikan Pembayaran',
-                  onPressed: !canPay
-                      ? null
-                      : () async {
-                          setState(() {
-                            _saving = true;
-                            _error = null;
-                          });
-                          try {
-                            final tx = await ref
-                                .read(appStateProvider.notifier)
-                                .completeTransaction(
-                                  customerId: widget.customerId,
-                                  vehicleId: widget.vehicleId,
-                                  queueId: widget.queueId,
-                                  odometerKm: widget.odometerKm,
-                                  items: items,
-                                  discount: discount,
-                                  paymentMethod: _method,
-                                  cashReceived: _method == PaymentMethod.cash
-                                      ? cashReceived
-                                      : total,
-                                  cashierName: cashier,
-                                  oilPreset: widget.oilPreset,
-                                );
-                            ref.read(cartProvider.notifier).clear();
-                            if (!context.mounted) return;
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    P7SuccessScreen(transaction: tx),
-                              ),
-                            );
-                          } catch (e) {
-                            setState(() => _error = e.toString());
-                          } finally {
-                            if (mounted) setState(() => _saving = false);
-                          }
-                        },
-                ),
               ],
+            ),
+          ),
+          const Hairline(anchor: true),
+          Container(
+            color: AutoPasColors.surface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: SafeArea(
+              top: false,
+              child: AutoPasButton.primary(
+                label: _saving
+                    ? 'Menyimpan Transaksi...'
+                    : 'Selesaikan Pembayaran',
+                onPressed: !canPay
+                    ? null
+                    : () async {
+                        setState(() {
+                          _saving = true;
+                          _error = null;
+                        });
+                        try {
+                          final tx = await ref
+                              .read(appStateProvider.notifier)
+                              .completeTransaction(
+                                customerId: widget.customerId,
+                                vehicleId: widget.vehicleId,
+                                queueId: widget.queueId,
+                                odometerKm: widget.odometerKm,
+                                items: items,
+                                discount: discount,
+                                paymentMethod: _method,
+                                cashReceived: _method == PaymentMethod.cash
+                                    ? cashReceived
+                                    : total,
+                                cashierName: cashier,
+                                oilPreset: widget.oilPreset,
+                              );
+                          ref.read(cartProvider.notifier).clear();
+                          if (!context.mounted) return;
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  P7SuccessScreen(transaction: tx),
+                            ),
+                          );
+                        } catch (e) {
+                          setState(() => _error = e.toString());
+                        } finally {
+                          if (mounted) setState(() => _saving = false);
+                        }
+                      },
+              ),
             ),
           ),
         ],
@@ -313,43 +300,56 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
     final active = _method == method;
     return InkWell(
       onTap: () => setState(() => _method = method),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        height: 46,
+        height: 44,
         decoration: BoxDecoration(
-          color: active ? AutoPasColors.carbon : AutoPasColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          color: active ? AutoPasColors.ink : AutoPasColors.surface,
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: active ? AutoPasColors.carbon : AutoPasColors.borderStrong,
+            color: active ? AutoPasColors.ink : AutoPasColors.hairline,
           ),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
-          style: headingStyle(
+          style: bodyStyle(
             size: 13.5,
-            weight: FontWeight.w700,
-            color: active ? Colors.white : AutoPasColors.textPrimary,
+            weight: FontWeight.w600,
+            color: active ? Colors.white : AutoPasColors.ink,
           ),
         ),
       ),
     );
   }
 
-  Widget _quickChip(String label, int amount) => ActionChip(
-        label: Text(
+  Widget _quickChip(String label, int amount) {
+    final active = parseIntDigits(_cashCtrl.text) == amount;
+    return InkWell(
+      onTap: () => setState(() {
+        _cashCtrl.text = amount.toString();
+        _error = null;
+      }),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: active ? AutoPasColors.ink : AutoPasColors.surface,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: active ? AutoPasColors.ink : AutoPasColors.hairline,
+          ),
+        ),
+        child: Text(
           label,
-          style: headingStyle(
+          style: bodyStyle(
             size: 12,
-            weight: FontWeight.w700,
+            weight: FontWeight.w600,
+            color: active ? Colors.white : AutoPasColors.ink,
             tabular: true,
           ),
         ),
-        onPressed: () {
-          setState(() {
-            _cashCtrl.text = amount.toString();
-            _error = null;
-          });
-        },
-      );
+      ),
+    );
+  }
 }

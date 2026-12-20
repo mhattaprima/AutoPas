@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -47,52 +47,52 @@ class C3HomeScreen extends ConsumerWidget {
             today: DateTime.now(),
           )
         : null;
-    final latestTxs = snap.transactions
-        .where((t) => t.customerId == customer.id)
-        .toList();
+    final latestTxs =
+        snap.transactions.where((t) => t.customerId == customer.id).toList();
 
     return Column(
       children: [
-        DarkScreenHeader(
-          topRow: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        V2TopBar(
+          showAnchor: false,
+          title: Row(
             children: [
-              const AutoPasWordmark(onDark: true, size: 19),
-              StatusPill.gold('TEFA TKRO'),
+              Image.asset(
+                'assets/images/smkn_pasirian.png',
+                width: 19,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 6),
+              const AutoPasWordmark(size: 22),
             ],
           ),
-          title: 'Halo, ${customer.name}',
-          subtitle: 'Pantau pengingat oli & riwayat servis mobil Anda.',
-          bottom: vehicle == null
+          trailing: vehicle == null
               ? null
               : InkWell(
                   onTap: onOpenGarage,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AutoPasColors.carbonSurface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AutoPasColors.carbonBorder),
+                      color: AutoPasColors.surface,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: AutoPasColors.ink),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        PlateBadge(vehicle.plateNo, onDark: true),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            vehicle.displayName,
-                            style: headingStyle(
-                              size: 13.5,
-                              weight: FontWeight.w700,
-                              color: AutoPasColors.onDark,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                        Text(
+                          vehicle.plateNo,
+                          style: headingStyle(
+                            size: 13,
+                            weight: FontWeight.w700,
+                            tabular: true,
                           ),
                         ),
-                        const Icon(Icons.expand_more_rounded,
-                            color: AutoPasColors.onDarkMuted, size: 20),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.keyboard_arrow_down_rounded,
+                            size: 16, color: AutoPasColors.ink),
                       ],
                     ),
                   ),
@@ -100,21 +100,22 @@ class C3HomeScreen extends ConsumerWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
               if (vehicle == null)
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Belum ada kendaraan terdaftar',
-                          style: headingStyle(size: 16)),
+                          style: headingStyle(size: 20)),
                       const SizedBox(height: 6),
                       Text(
                         'Tambahkan mobil di tab Garasi atau minta kasir mencatat nomor WA Anda saat servis.',
-                        style: bodyStyle(size: 13),
+                        style: bodyStyle(size: 13.5),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       AutoPasButton.primary(
                         label: 'Buka Garasi',
                         onPressed: onOpenGarage,
@@ -122,20 +123,9 @@ class C3HomeScreen extends ConsumerWidget {
                     ],
                   ),
                 )
-              else if (reminder != null && eval != null) ...[
-                if (eval.status == OilStatus.overdue) ...[
-                  UrgentAlertCard(
-                    title: 'Jadwal ganti oli telah lewat',
-                    subtitle: eval.remainingKm <= 0
-                        ? 'Lewat ${formatKm(eval.remainingKm.abs())} dari batas servis.'
-                        : 'Lewat ${eval.remainingDays.abs()} hari dari jadwal.',
-                    onTap: () => onOpenOilReminder(vehicle),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                SectionCard(
-                  color: AutoPasColors.carbon,
-                  borderColor: AutoPasColors.carbonBorder,
+              else if (reminder != null && eval != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -143,140 +133,262 @@ class C3HomeScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'PENGINGAT GANTI OLI',
+                              vehicle.displayName,
                               overflow: TextOverflow.ellipsis,
-                              style: headingStyle(
-                                size: 10.5,
-                                weight: FontWeight.w700,
-                                color: AutoPasColors.onDarkMuted,
-                              ),
+                              style: headingStyle(size: 20),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          StatusPill.fromOilStatus(eval.status, eval.label),
+                          StatusDotLabel.fromOilStatus(
+                            eval.status,
+                            switch (eval.status) {
+                              OilStatus.safe => 'Aman',
+                              OilStatus.warn => 'Segera ganti',
+                              OilStatus.overdue => 'Lewat jadwal',
+                            },
+                          ),
                         ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${customer.name} · Tahun ${vehicle.year}',
+                        style: bodyStyle(
+                          size: 13,
+                          color: AutoPasColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            eval.remainingKm <= 0
+                                ? 'Lewat ${formatKm(eval.remainingKm.abs())}'
+                                : formatKm(eval.remainingKm),
+                            style: headingStyle(
+                              size: 50,
+                              weight: FontWeight.w700,
+                              letterSpacing: -1.2,
+                              color: eval.status == OilStatus.overdue
+                                  ? AutoPasColors.crimson
+                                  : AutoPasColors.ink,
+                              tabular: true,
+                              height: 1.0,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text(
+                              eval.remainingKm <= 0
+                                  ? 'dari jadwal oli'
+                                  : 'lagi sebelum ganti oli',
+                              style: bodyStyle(
+                                size: 13.5,
+                                weight: FontWeight.w500,
+                                color: AutoPasColors.textMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      OilMeterTrack(
+                        label: 'Jarak tempuh',
+                        value:
+                            '${formatKm(vehicle.lastOdometerKm)} / ${formatKm(reminder.targetKm)}',
+                        progress: eval.distanceProgress,
+                        status: eval.remainingKm <= 0
+                            ? OilStatus.overdue
+                            : eval.remainingKm <= 1000
+                                ? OilStatus.warn
+                                : OilStatus.safe,
+                      ),
+                      const SizedBox(height: 14),
+                      OilMeterTrack(
+                        label: 'Batas waktu',
+                        value:
+                            '${formatDateId(reminder.targetDate)} · ${eval.remainingDays <= 0 ? 'Lewat ${eval.remainingDays.abs()} hr' : '${eval.remainingDays} hr lagi'}',
+                        progress: eval.timeProgress,
+                        status: eval.remainingDays <= 0
+                            ? OilStatus.overdue
+                            : eval.remainingDays <= 30
+                                ? OilStatus.warn
+                                : OilStatus.safe,
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        eval.remainingKm <= 0
-                            ? 'Lewat ${formatKm(eval.remainingKm.abs())}'
-                            : '${formatKm(eval.remainingKm)} lagi',
-                        style: headingStyle(
-                          size: 28,
-                          weight: FontWeight.w800,
-                          color: AutoPasColors.onDark,
-                          tabular: true,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Odometer kini ${formatKm(vehicle.lastOdometerKm)} · ${reminder.oilName}',
+                        '${reminder.oilName} · Interval ${reminder.preset.shortLabel}',
                         style: bodyStyle(
                           size: 12,
-                          color: AutoPasColors.onDarkMuted,
-                          tabular: true,
+                          color: AutoPasColors.textMuted,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      OilProgressGauge(
-                        onDark: true,
-                        distanceProgress: eval.distanceProgress,
-                        timeProgress: eval.timeProgress,
-                        status: eval.status,
-                        distanceLabel:
-                            'Target ${formatKm(reminder.targetKm)}',
-                        timeLabel: formatDateId(reminder.targetDate),
-                      ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       AutoPasButton.primary(
                         label: 'Update Odometer & Detail',
-                        icon: Icons.speed_rounded,
                         onPressed: () => onOpenOilReminder(vehicle),
                       ),
                     ],
                   ),
-                ),
-              ] else
-                SectionCard(
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Belum ada data ganti oli',
-                          style: headingStyle(size: 15)),
+                          style: headingStyle(size: 18)),
                       const SizedBox(height: 4),
                       Text(
                         'Pengingat otomatis aktif setelah transaksi ganti oli pertama di kasir AutoPas.',
-                        style: bodyStyle(size: 12.5),
+                        style: bodyStyle(size: 13),
                       ),
                     ],
                   ),
                 ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Transaksi Terakhir',
-                      overflow: TextOverflow.ellipsis,
-                      style: headingStyle(size: 15),
+              const Hairline(anchor: true),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Riwayat Servis',
+                        overflow: TextOverflow.ellipsis,
+                        style: headingStyle(size: 17),
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: onOpenWorkshop,
-                    child: const Text('Info Bengkel'),
-                  ),
-                ],
+                    InkWell(
+                      onTap: onOpenWorkshop,
+                      child: Text(
+                        'Info bengkel →',
+                        style: bodyStyle(
+                          size: 12.5,
+                          weight: FontWeight.w600,
+                          color: AutoPasColors.crimson,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const Hairline(),
               if (latestTxs.isEmpty)
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.all(20),
                   child: Text('Belum ada riwayat servis.',
                       style: bodyStyle(size: 13)),
                 )
               else
-                ...latestTxs.take(2).map((tx) {
-                  final v = snap.vehicleById(tx.vehicleId);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      onTap: () => onOpenReceipt(tx),
-                      borderRadius: BorderRadius.circular(12),
-                      child: SectionCard(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    tx.invoiceNo,
-                                    style: headingStyle(
-                                      size: 12.5,
-                                      weight: FontWeight.w700,
-                                      tabular: true,
-                                    ),
+                for (final tx in latestTxs.take(3)) ...[
+                  InkWell(
+                    onTap: () => onOpenReceipt(tx),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 15,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tx.items.isEmpty
+                                      ? tx.invoiceNo
+                                      : tx.items.first.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 14,
+                                    weight: FontWeight.w600,
+                                    color: AutoPasColors.ink,
                                   ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${v?.plateNo ?? '-'} · ${formatDateId(tx.paidAt)}',
-                                    style: bodyStyle(size: 12, tabular: true),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${formatDateId(tx.paidAt)} · ${formatKm(tx.odometerKm)} · ${tx.paymentMethod == PaymentMethod.qris ? 'QRIS' : 'Tunai'}',
+                                  style: bodyStyle(
+                                    size: 12,
+                                    color: AutoPasColors.textMuted,
+                                    tabular: true,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              formatRupiah(tx.total),
-                              style: headingStyle(
-                                size: 14,
-                                weight: FontWeight.w800,
-                                tabular: true,
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                formatRupiah(tx.total),
+                                style: headingStyle(
+                                  size: 15.5,
+                                  weight: FontWeight.w700,
+                                  tabular: true,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                              const SizedBox(height: 2),
+                              const StatusDotLabel(
+                                label: 'Lunas',
+                                color: AutoPasColors.safe,
+                                dotSize: 6,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                }),
+                  ),
+                  const Hairline(),
+                ],
+            ],
+          ),
+        ),
+        const Hairline(),
+        Container(
+          color: AutoPasColors.tonal,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bengkel TKR SMKN Pasirian',
+                      style: bodyStyle(
+                        size: 12.5,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.ink,
+                      ),
+                    ),
+                    Text(
+                      'Sen–Sab · 07:30–15:00 WIB',
+                      style: bodyStyle(
+                        size: 11.5,
+                        color: AutoPasColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              InkWell(
+                onTap: onOpenWorkshop,
+                child: Text(
+                  'Chat WA →',
+                  style: bodyStyle(
+                    size: 12.5,
+                    weight: FontWeight.w700,
+                    color: AutoPasColors.safe,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

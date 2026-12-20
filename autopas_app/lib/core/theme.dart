@@ -1,36 +1,21 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// AutoPas v2 — Papan Tarif & Jadwal Bengkel tokens (light daylight workshop).
 class AutoPasColors {
-  static const crimson = Color(0xFFD62828);
-  static const crimsonDark = Color(0xFFB31D1D);
-  static const crimsonSoft = Color(0xFFFEE2E2);
-
-  static const carbon = Color(0xFF121318);
-  static const carbonSurface = Color(0xFF1C1F26);
-  static const carbonBorder = Color(0xFF2B303B);
-
-  static const canvas = Color(0xFFF5F6F8);
+  static const ground = Color(0xFFF7F6F2);
+  static const tonal = Color(0xFFEFECE5);
   static const surface = Color(0xFFFFFFFF);
-  static const border = Color(0xFFE2E5EB);
-  static const borderStrong = Color(0xFFCBD0DA);
+  static const hairline = Color(0xFFD8D6CE);
+  static const track = Color(0xFFDFDDD5);
 
-  static const textPrimary = Color(0xFF111216);
-  static const textSecondary = Color(0xFF525866);
-  static const textMuted = Color(0xFF5B6270);
-  static const onDark = Color(0xFFFFFFFF);
-  static const onDarkMuted = Color(0xFF949CAE);
+  static const ink = Color(0xFF141619);
+  static const textSecondary = Color(0xFF3D3D38);
+  static const textMuted = Color(0xFF5C5B55);
 
-  static const gold = Color(0xFFF2B01E);
-  static const safeFg = Color(0xFF15803D);
-  static const safeBg = Color(0xFFDCFCE7);
-  static const warnFg = Color(0xFF854D0E);
-  static const warnBg = Color(0xFFFEF3C7);
-  static const dangerFg = Color(0xFF991B1B);
-  static const dangerBg = Color(0xFFFEE2E2);
-  static const dangerStripe = Color(0xFFDC2626);
-  static const infoFg = Color(0xFF0369A1);
-  static const infoBg = Color(0xFFE0F2FE);
+  static const crimson = Color(0xFFC81E24);
+  static const warn = Color(0xFF92400E);
+  static const safe = Color(0xFF166534);
 }
 
 const kTabularNums = [FontFeature.tabularFigures()];
@@ -38,14 +23,16 @@ const kTabularNums = [FontFeature.tabularFigures()];
 TextStyle headingStyle({
   double size = 18,
   FontWeight weight = FontWeight.w700,
-  Color color = AutoPasColors.textPrimary,
+  Color color = AutoPasColors.ink,
   bool tabular = false,
+  double? letterSpacing,
   double? height,
 }) =>
-    GoogleFonts.figtree(
+    GoogleFonts.barlowSemiCondensed(
       fontSize: size,
       fontWeight: weight,
       color: color,
+      letterSpacing: letterSpacing,
       height: height,
       fontFeatures: tabular ? kTabularNums : null,
     );
@@ -57,7 +44,7 @@ TextStyle bodyStyle({
   bool tabular = false,
   double? height,
 }) =>
-    GoogleFonts.inter(
+    GoogleFonts.figtree(
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -68,53 +55,52 @@ TextStyle bodyStyle({
 ThemeData buildAutoPasTheme() {
   final base = ThemeData(
     useMaterial3: true,
-    scaffoldBackgroundColor: AutoPasColors.canvas,
+    scaffoldBackgroundColor: AutoPasColors.ground,
     colorScheme: const ColorScheme.light(
       primary: AutoPasColors.crimson,
       onPrimary: Colors.white,
-      secondary: AutoPasColors.carbon,
+      secondary: AutoPasColors.ink,
       onSecondary: Colors.white,
       surface: AutoPasColors.surface,
-      onSurface: AutoPasColors.textPrimary,
-      error: AutoPasColors.dangerFg,
+      onSurface: AutoPasColors.ink,
+      error: AutoPasColors.crimson,
       onError: Colors.white,
-      outline: AutoPasColors.border,
+      outline: AutoPasColors.hairline,
     ),
   );
 
   return base.copyWith(
     textTheme: base.textTheme.apply(
-      fontFamily: GoogleFonts.inter().fontFamily,
-      bodyColor: AutoPasColors.textPrimary,
-      displayColor: AutoPasColors.textPrimary,
+      fontFamily: GoogleFonts.figtree().fontFamily,
+      bodyColor: AutoPasColors.ink,
+      displayColor: AutoPasColors.ink,
     ),
-    dividerColor: AutoPasColors.border,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AutoPasColors.carbon,
-      foregroundColor: AutoPasColors.onDark,
-      elevation: 0,
+    dividerColor: AutoPasColors.hairline,
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: AutoPasColors.ink,
+      contentTextStyle: TextStyle(color: Colors.white, fontSize: 13),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AutoPasColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AutoPasColors.border),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AutoPasColors.hairline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AutoPasColors.borderStrong),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AutoPasColors.hairline),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AutoPasColors.crimson, width: 1.5),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AutoPasColors.ink, width: 1.25),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AutoPasColors.dangerStripe),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AutoPasColors.crimson),
       ),
-      hintStyle: const TextStyle(color: AutoPasColors.textMuted, fontSize: 13),
+      hintStyle: const TextStyle(color: AutoPasColors.textMuted, fontSize: 13.5),
     ),
   );
 }

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -67,50 +67,43 @@ class _P5VehicleOilPresetScreenState
         : snap.vehicleById(_selectedVehicleId!);
     final parsedOdo = parseIntDigits(_odoCtrl.text);
     final nextKm = parsedOdo + _preset.intervalKm;
-    final nextDate = addMonthsClamped(dateOnly(DateTime.now()), _preset.intervalMonths);
+    final nextDate =
+        addMonthsClamped(dateOnly(DateTime.now()), _preset.intervalMonths);
 
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'Langkah 2/3',
-                  style: headingStyle(
-                    size: 12,
-                    weight: FontWeight.w700,
-                    color: AutoPasColors.gold,
-                  ),
-                ),
-              ],
+          V2TopBar(
+            showBack: true,
+            title: Text('Mobil & Interval Oli', style: headingStyle(size: 20)),
+            trailing: Text(
+              '2 / 3',
+              style: headingStyle(
+                size: 14,
+                weight: FontWeight.w600,
+                color: AutoPasColors.textMuted,
+                tabular: true,
+              ),
             ),
-            title: 'Kendaraan & Interval Oli',
-            subtitle: 'Pastikan odometer benar sebelum lanjut ke pembayaran.',
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('PILIH KENDARAAN',
-                          style: headingStyle(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AutoPasColors.textSecondary,
-                          )),
-                      const SizedBox(height: 8),
+                      Text(
+                        'Kendaraan',
+                        style: bodyStyle(
+                          size: 12.5,
+                          weight: FontWeight.w600,
+                          color: AutoPasColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedVehicleId,
                         isExpanded: true,
@@ -121,8 +114,7 @@ class _P5VehicleOilPresetScreenState
                               child: Text(
                                 '${v.plateNo} · ${v.displayName}',
                                 overflow: TextOverflow.ellipsis,
-                                style: headingStyle(
-                                    size: 13.5, weight: FontWeight.w700),
+                                style: headingStyle(size: 15, tabular: true),
                               ),
                             ),
                         ],
@@ -138,7 +130,7 @@ class _P5VehicleOilPresetScreenState
                           });
                         },
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       AppInputField(
                         key: const Key('p5_odo_field'),
                         label: 'Odometer Saat Servis (km)',
@@ -150,97 +142,106 @@ class _P5VehicleOilPresetScreenState
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const Hairline(),
                 if (hasOil)
-                  SectionCard(
+                  Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('PRESET PENGINGAT OLI',
-                            style: headingStyle(
-                              size: 11,
-                              weight: FontWeight.w700,
-                              color: AutoPasColors.textSecondary,
-                            )),
+                        Text('Preset Pengingat Oli',
+                            style: headingStyle(size: 16)),
                         const SizedBox(height: 10),
-                        for (final p in OilPreset.values)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: InkWell(
-                              onTap: () => setState(() => _preset = p),
-                              borderRadius: BorderRadius.circular(10),
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: _preset == p
-                                        ? AutoPasColors.crimson
-                                        : AutoPasColors.border,
-                                    width: _preset == p ? 1.5 : 1,
-                                  ),
-                                  color: _preset == p
-                                      ? AutoPasColors.crimsonSoft
-                                          .withValues(alpha: 0.35)
-                                      : AutoPasColors.surface,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      _preset == p
-                                          ? Icons.radio_button_checked
-                                          : Icons.radio_button_off,
-                                      color: _preset == p
-                                          ? AutoPasColors.crimson
-                                          : AutoPasColors.textMuted,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AutoPasColors.hairline),
+                          ),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < OilPreset.values.length; i++) ...[
+                                if (i > 0) const Hairline(),
+                                Builder(builder: (_) {
+                                  final p = OilPreset.values[i];
+                                  final active = _preset == p;
+                                  return InkWell(
+                                    onTap: () => setState(() => _preset = p),
+                                    child: Container(
+                                      color: active
+                                          ? AutoPasColors.tonal
+                                          : AutoPasColors.ground,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 14,
+                                      ),
+                                      child: Row(
                                         children: [
-                                          Text(p.label,
-                                              style: headingStyle(size: 13.5)),
-                                          Text(p.shortLabel,
-                                              style: bodyStyle(size: 12)),
+                                          Icon(
+                                            active
+                                                ? Icons.radio_button_checked
+                                                : Icons.radio_button_off,
+                                            color: active
+                                                ? AutoPasColors.crimson
+                                                : AutoPasColors.textMuted,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  p.label,
+                                                  style: bodyStyle(
+                                                    size: 13.5,
+                                                    weight: FontWeight.w600,
+                                                    color: AutoPasColors.ink,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  p.shortLabel,
+                                                  style: bodyStyle(
+                                                    size: 12,
+                                                    color: AutoPasColors
+                                                        .textMuted,
+                                                    tabular: true,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                                  );
+                                }),
+                              ],
+                            ],
                           ),
-                        const SizedBox(height: 6),
+                        ),
+                        const SizedBox(height: 12),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AutoPasColors.carbon,
-                            borderRadius: BorderRadius.circular(10),
+                          color: AutoPasColors.tonal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'PRATINJAU JADWAL OLI BERIKUTNYA',
-                                style: headingStyle(
-                                  size: 10.5,
-                                  weight: FontWeight.w700,
-                                  color: AutoPasColors.onDarkMuted,
+                                'Jadwal ganti oli berikutnya',
+                                style: bodyStyle(
+                                  size: 12,
+                                  weight: FontWeight.w500,
+                                  color: AutoPasColors.textMuted,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 '${formatKm(nextKm)} · ${formatDateId(nextDate)}',
-                                style: headingStyle(
-                                  size: 16,
-                                  weight: FontWeight.w800,
-                                  color: Colors.white,
-                                  tabular: true,
-                                ),
+                                style: headingStyle(size: 20, tabular: true),
                               ),
                             ],
                           ),
@@ -249,48 +250,51 @@ class _P5VehicleOilPresetScreenState
                     ),
                   )
                 else
-                  SectionCard(
-                    color: AutoPasColors.infoBg,
-                    borderColor: const Color(0xFFBAE6FD),
+                  Container(
+                    color: AutoPasColors.tonal,
+                    padding: const EdgeInsets.all(20),
                     child: Text(
                       'Transaksi non-oli: pengingat oli kendaraan tidak diubah, tetapi odometer & riwayat servis tetap diperbarui.',
-                      style: bodyStyle(
-                        size: 12.5,
-                        color: AutoPasColors.infoFg,
-                        height: 1.35,
-                      ),
+                      style: bodyStyle(size: 13, height: 1.4),
                     ),
                   ),
-                const SizedBox(height: 14),
-                AutoPasButton.primary(
-                  label: 'Lanjut Pembayaran →',
-                  onPressed: vehicle == null
-                      ? null
-                      : () {
-                          final odo = parseIntDigits(_odoCtrl.text);
-                          final err = validateOdometerInput(
-                            inputKm: odo,
-                            lastOdometerKm: vehicle.lastOdometerKm,
-                          );
-                          if (err != null) {
-                            setState(() => _error = err);
-                            return;
-                          }
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => P6PaymentScreen(
-                                customerId: vehicle.customerId,
-                                vehicleId: vehicle.id,
-                                queueId: widget.queueItem?.id,
-                                odometerKm: odo,
-                                oilPreset: hasOil ? _preset : null,
-                              ),
-                            ),
-                          );
-                        },
-                ),
               ],
+            ),
+          ),
+          const Hairline(anchor: true),
+          Container(
+            color: AutoPasColors.surface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: SafeArea(
+              top: false,
+              child: AutoPasButton.primary(
+                label: 'Lanjut Pembayaran →',
+                onPressed: vehicle == null
+                    ? null
+                    : () {
+                        final odo = parseIntDigits(_odoCtrl.text);
+                        final err = validateOdometerInput(
+                          inputKm: odo,
+                          lastOdometerKm: vehicle.lastOdometerKm,
+                        );
+                        if (err != null) {
+                          setState(() => _error = err);
+                          return;
+                        }
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => P6PaymentScreen(
+                              customerId: vehicle.customerId,
+                              vehicleId: vehicle.id,
+                              queueId: widget.queueItem?.id,
+                              odometerKm: odo,
+                              oilPreset: hasOil ? _preset : null,
+                            ),
+                          ),
+                        );
+                      },
+              ),
             ),
           ),
         ],

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -89,156 +89,144 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                StatusPill.gold(widget.existing == null ? 'BARU' : 'EDIT'),
-              ],
+          V2TopBar(
+            showBack: true,
+            title: Text(
+              widget.existing == null
+                  ? 'Tambah Item & Harga'
+                  : 'Edit Item & Harga',
+              style: headingStyle(size: 20),
             ),
-            title: widget.existing == null
-                ? 'Tambah Item & Layanan'
-                : 'Edit Item & Layanan',
-            subtitle: 'Tentukan harga jasa servis, oli, atau sparepart.',
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               children: [
-                SectionCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('JENIS ITEM',
-                          style: headingStyle(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AutoPasColors.textSecondary,
-                          )),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                              child: _seg(
-                                  CatalogItemType.service, 'Jasa Servis')),
-                          const SizedBox(width: 6),
-                          Expanded(
-                              child: _seg(CatalogItemType.oil, 'Oli Mesin')),
-                          const SizedBox(width: 6),
-                          Expanded(
-                              child: _seg(CatalogItemType.part, 'Sparepart')),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      AppInputField(
-                        key: const Key('p10_name'),
-                        label: 'Nama Item / Layanan',
-                        controller: _nameCtrl,
-                        hint: 'Spooring 3D',
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppInputField(
-                              key: const Key('p10_sku'),
-                              label: 'Kode SKU',
-                              controller: _skuCtrl,
-                              hint: 'SVC-SP-03',
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: AppInputField(
-                              key: const Key('p10_price'),
-                              label: 'Harga (Rp)',
-                              controller: _priceCtrl,
-                              hint: '120000',
-                              keyboardType: TextInputType.number,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (_type == CatalogItemType.service)
-                        AppInputField(
-                          key: const Key('p10_duration'),
-                          label: 'Estimasi Durasi (menit)',
-                          controller: _durationCtrl,
-                          hint: '45',
-                          keyboardType: TextInputType.number,
-                        )
-                      else
-                        AppInputField(
-                          key: const Key('p10_stock'),
-                          label: 'Stok Awal (pcs)',
-                          controller: _stockCtrl,
-                          hint: '10',
-                          keyboardType: TextInputType.number,
-                        ),
-                      if (_type == CatalogItemType.oil) ...[
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<OilPreset>(
-                          initialValue: _oilPreset,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Default Preset Pengingat Oli',
-                          ),
-                          items: [
-                            for (final p in OilPreset.values)
-                              DropdownMenuItem(
-                                value: p,
-                                child: Text('${p.label} (${p.shortLabel})'),
-                              ),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) setState(() => _oilPreset = v);
-                          },
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _isActive,
-                        activeThumbColor: AutoPasColors.crimson,
-                        title: Text(
-                          'Tampilkan di Kasir POS',
-                          style: bodyStyle(
-                            size: 13,
-                            weight: FontWeight.w600,
-                            color: AutoPasColors.textPrimary,
-                          ),
-                        ),
-                        onChanged: (v) => setState(() => _isActive = v),
-                      ),
-                    ],
+                Text(
+                  'Jenis Item',
+                  style: bodyStyle(
+                    size: 12.5,
+                    weight: FontWeight.w600,
+                    color: AutoPasColors.ink,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                        child: _seg(CatalogItemType.service, 'Jasa Servis')),
+                    const SizedBox(width: 6),
+                    Expanded(child: _seg(CatalogItemType.oil, 'Oli Mesin')),
+                    const SizedBox(width: 6),
+                    Expanded(child: _seg(CatalogItemType.part, 'Sparepart')),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                AppInputField(
+                  key: const Key('p10_name'),
+                  label: 'Nama Item / Layanan',
+                  controller: _nameCtrl,
+                  hint: 'Spooring 3D',
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppInputField(
+                        key: const Key('p10_sku'),
+                        label: 'Kode SKU',
+                        controller: _skuCtrl,
+                        hint: 'SVC-SP-03',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AppInputField(
+                        key: const Key('p10_price'),
+                        label: 'Harga (Rp)',
+                        controller: _priceCtrl,
+                        hint: '120000',
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                if (_type == CatalogItemType.service)
+                  AppInputField(
+                    key: const Key('p10_duration'),
+                    label: 'Estimasi Durasi (menit)',
+                    controller: _durationCtrl,
+                    hint: '45',
+                    keyboardType: TextInputType.number,
+                  )
+                else
+                  AppInputField(
+                    key: const Key('p10_stock'),
+                    label: 'Stok Awal (pcs)',
+                    controller: _stockCtrl,
+                    hint: '10',
+                    keyboardType: TextInputType.number,
+                  ),
+                if (_type == CatalogItemType.oil) ...[
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<OilPreset>(
+                    initialValue: _oilPreset,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Default Preset Pengingat Oli',
+                    ),
+                    items: [
+                      for (final p in OilPreset.values)
+                        DropdownMenuItem(
+                          value: p,
+                          child: Text('${p.label} (${p.shortLabel})'),
+                        ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _oilPreset = v);
+                    },
+                  ),
+                ],
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _isActive,
+                  activeThumbColor: AutoPasColors.crimson,
+                  title: Text(
+                    'Tampilkan di Kasir POS',
+                    style: bodyStyle(
+                      size: 13.5,
+                      weight: FontWeight.w600,
+                      color: AutoPasColors.ink,
+                    ),
+                  ),
+                  onChanged: (v) => setState(() => _isActive = v),
+                ),
                 if (_error != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Text(
                     _error!,
                     style: bodyStyle(
                       size: 12.5,
                       weight: FontWeight.w600,
-                      color: AutoPasColors.dangerFg,
+                      color: AutoPasColors.crimson,
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
-                AutoPasButton.primary(
-                  label: 'Simpan ke Katalog',
-                  icon: Icons.save_rounded,
-                  onPressed: _save,
-                ),
               ],
+            ),
+          ),
+          const Hairline(anchor: true),
+          Container(
+            color: AutoPasColors.surface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: SafeArea(
+              top: false,
+              child: AutoPasButton.primary(
+                label: 'Simpan ke Katalog',
+                onPressed: _save,
+              ),
             ),
           ),
         ],
@@ -250,24 +238,24 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
     final active = _type == type;
     return InkWell(
       onTap: () => setState(() => _type = type),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        height: 40,
         decoration: BoxDecoration(
-          color: active ? AutoPasColors.carbon : AutoPasColors.canvas,
-          borderRadius: BorderRadius.circular(8),
+          color: active ? AutoPasColors.ink : AutoPasColors.surface,
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: active ? AutoPasColors.carbon : AutoPasColors.borderStrong,
+            color: active ? AutoPasColors.ink : AutoPasColors.hairline,
           ),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: headingStyle(
-            size: 11.5,
-            weight: FontWeight.w700,
-            color: active ? Colors.white : AutoPasColors.textSecondary,
+          style: bodyStyle(
+            size: 12,
+            weight: active ? FontWeight.w600 : FontWeight.w500,
+            color: active ? Colors.white : AutoPasColors.ink,
           ),
         ),
       ),

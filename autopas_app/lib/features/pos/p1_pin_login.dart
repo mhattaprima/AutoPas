@@ -52,142 +52,173 @@ class _P1PinLoginScreenState extends State<P1PinLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AutoPasColors.carbon,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (widget.onBackToLauncher != null)
-                    TextButton.icon(
-                      onPressed: widget.onBackToLauncher,
-                      icon: const Icon(Icons.swap_horiz_rounded,
-                          size: 18, color: AutoPasColors.onDarkMuted),
-                      label: Text(
-                        'Ganti Mode',
-                        style: bodyStyle(
-                            size: 12, color: AutoPasColors.onDarkMuted),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (widget.onBackToLauncher != null)
+                      Flexible(
+                        child: InkWell(
+                          onTap: widget.onBackToLauncher,
+                          child: Text(
+                            '← Ganti Mode',
+                            overflow: TextOverflow.ellipsis,
+                            style: bodyStyle(
+                              size: 12,
+                              weight: FontWeight.w500,
+                              color: AutoPasColors.textMuted,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Expanded(
+                        child: Text(
+                          'AutoPas POS · Kasir TKR',
+                          overflow: TextOverflow.ellipsis,
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w500,
+                            color: AutoPasColors.textMuted,
+                          ),
+                        ),
                       ),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  StatusPill.gold('POS KASIR'),
-                ],
+                    const SizedBox(width: 8),
+                    Text(
+                      'PIN demo: 123456',
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.crimson,
+                        tabular: true,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
-              Image.asset(
-                'assets/images/smkn_pasirian.png',
-                width: 60,
-                height: 72,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(height: 12),
-              const AutoPasWordmark(onDark: true, size: 28),
-              const SizedBox(height: 4),
-              Text(
-                'Rizky Pratama · Kasir TKR',
-                style: bodyStyle(size: 13, color: AutoPasColors.onDarkMuted),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Masukkan PIN 6 digit (demo: 123456)',
-                style: bodyStyle(size: 11.5, color: AutoPasColors.onDarkMuted),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(6, (i) {
-                  final filled = i < _pin.length;
-                  return Container(
-                    width: 14,
-                    height: 14,
-                    margin: const EdgeInsets.symmetric(horizontal: 7),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
+            ),
+            const Hairline(anchor: true),
+            const Spacer(),
+            Image.asset(
+              'assets/images/smkn_pasirian.png',
+              width: 48,
+              height: 60,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 10),
+            Text('Rizky Pratama', style: headingStyle(size: 26)),
+            const SizedBox(height: 4),
+            Text(
+              'Masukkan PIN 6 digit untuk membuka kasir',
+              style: bodyStyle(size: 13, color: AutoPasColors.textMuted),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(6, (i) {
+                final filled = i < _pin.length;
+                final current = i == _pin.length;
+                return Container(
+                  width: 12,
+                  height: 12,
+                  margin: const EdgeInsets.symmetric(horizontal: 7),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: filled
+                        ? AutoPasColors.crimson
+                        : AutoPasColors.tonal,
+                    border: Border.all(
                       color: filled
                           ? AutoPasColors.crimson
-                          : AutoPasColors.carbonSurface,
-                      border: Border.all(
-                        color: filled
-                            ? AutoPasColors.crimson
-                            : AutoPasColors.carbonBorder,
-                        width: 1.5,
+                          : current
+                              ? AutoPasColors.ink
+                              : AutoPasColors.hairline,
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 18,
+              child: _error == null
+                  ? null
+                  : Text(
+                      _error!,
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.crimson,
                       ),
                     ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 18,
-                child: _error == null
-                    ? null
-                    : Text(
-                        _error!,
-                        style: bodyStyle(
-                          size: 12,
-                          weight: FontWeight.w600,
-                          color: const Color(0xFFFCA5A5),
-                        ),
-                      ),
-              ),
-              const Spacer(),
-              for (final row in const [
-                ['1', '2', '3'],
-                ['4', '5', '6'],
-                ['7', '8', '9'],
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      for (final d in row)
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: _PinKey(
-                              label: d,
-                              onTap: () => _press(d),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              Row(
+            ),
+            const Spacer(),
+            const Hairline(),
+            Container(
+              color: AutoPasColors.tonal,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+              child: Column(
                 children: [
-                  const Expanded(child: SizedBox.shrink()),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: _PinKey(label: '0', onTap: () => _press('0')),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: SizedBox(
-                        height: 56,
-                        child: TextButton(
-                          onPressed: _backspace,
-                          style: TextButton.styleFrom(
-                            foregroundColor: AutoPasColors.onDarkMuted,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                  for (final row in const [
+                    ['1', '2', '3'],
+                    ['4', '5', '6'],
+                    ['7', '8', '9'],
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          for (final d in row)
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                child: _PinKey(label: d, onTap: () => _press(d)),
+                              ),
                             ),
-                          ),
-                          child: const Icon(Icons.backspace_outlined, size: 22),
-                        ),
+                        ],
                       ),
                     ),
+                  Row(
+                    children: [
+                      const Expanded(child: SizedBox.shrink()),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: _PinKey(label: '0', onTap: () => _press('0')),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: SizedBox(
+                            height: 60,
+                            child: TextButton(
+                              onPressed: _backspace,
+                              child: Text(
+                                'Hapus',
+                                style: bodyStyle(
+                                  size: 13,
+                                  weight: FontWeight.w600,
+                                  color: AutoPasColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -203,27 +234,18 @@ class _PinKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 60,
       child: Material(
-        color: AutoPasColors.carbonSurface,
-        borderRadius: BorderRadius.circular(12),
+        color: AutoPasColors.surface,
+        shape: const RoundedRectangleBorder(
+          side: BorderSide(color: AutoPasColors.hairline),
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AutoPasColors.carbonBorder),
-            ),
-            alignment: Alignment.center,
+          child: Center(
             child: Text(
               label,
-              style: headingStyle(
-                size: 22,
-                weight: FontWeight.w700,
-                color: AutoPasColors.onDark,
-                tabular: true,
-              ),
+              style: headingStyle(size: 26, tabular: true),
             ),
           ),
         ),

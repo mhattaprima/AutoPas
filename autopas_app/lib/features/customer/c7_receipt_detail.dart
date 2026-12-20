@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
@@ -43,155 +43,155 @@ class C7ReceiptDetailScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  transaction.invoiceNo,
-                  style: headingStyle(
-                    size: 13,
-                    weight: FontWeight.w700,
-                    color: AutoPasColors.onDarkMuted,
-                    tabular: true,
-                  ),
-                ),
-              ],
+          V2TopBar(
+            showBack: true,
+            title: Text(
+              transaction.invoiceNo,
+              style: headingStyle(size: 18, tabular: true),
             ),
-            title: 'Nota Digital',
-            subtitle: formatDateTimeId(transaction.paidAt),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          if (vehicle != null) PlateBadge(vehicle.plateNo),
-                          const Spacer(),
-                          StatusPill.safe('LUNAS · $payLabel'),
+                          Expanded(
+                            child: Text(
+                              formatRupiah(transaction.total),
+                              style: headingStyle(size: 38, tabular: true),
+                            ),
+                          ),
+                          StatusDotLabel(
+                            label: 'Lunas · $payLabel',
+                            color: AutoPasColors.safe,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(vehicle?.displayName ?? '-',
-                          style: headingStyle(size: 16)),
+                      const SizedBox(height: 6),
                       Text(
-                        '${customer?.name ?? '-'} · Odometer ${formatKm(transaction.odometerKm)}',
-                        style: bodyStyle(size: 12.5, tabular: true),
-                      ),
-                      const Divider(height: 24),
-                      for (final item in transaction.items)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${item.name} (${item.qty}x)',
-                                  style: bodyStyle(
-                                    size: 13,
-                                    color: AutoPasColors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                formatRupiah(item.lineTotal),
-                                style: headingStyle(
-                                  size: 13,
-                                  weight: FontWeight.w700,
-                                  tabular: true,
-                                ),
-                              ),
-                            ],
-                          ),
+                        '${vehicle?.displayName ?? '-'} · ${vehicle?.plateNo ?? '-'} · ${formatKm(transaction.odometerKm)}\n${customer?.name ?? '-'} · ${formatDateTimeId(transaction.paidAt)}',
+                        style: bodyStyle(
+                          size: 12.5,
+                          color: AutoPasColors.textMuted,
+                          tabular: true,
+                          height: 1.45,
                         ),
-                      const Divider(height: 20),
-                      if (transaction.discount > 0) ...[
-                        _kv('Diskon', '-${formatRupiah(transaction.discount)}'),
-                        const SizedBox(height: 4),
-                      ],
-                      _kv(
-                        'Total Bayar',
-                        formatRupiah(transaction.total),
-                        bold: true,
                       ),
-                      if (transaction.paymentMethod == PaymentMethod.cash) ...[
-                        const SizedBox(height: 4),
-                        _kv('Tunai Diterima',
-                            formatRupiah(transaction.cashReceived)),
-                        const SizedBox(height: 4),
-                        _kv('Kembalian',
-                            formatRupiah(transaction.changeAmount)),
-                      ],
                     ],
                   ),
                 ),
-                if (nextOil != null) ...[
-                  const SizedBox(height: 12),
-                  SectionCard(
-                    color: AutoPasColors.warnBg,
-                    borderColor: const Color(0xFFFDE68A),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                const Hairline(),
+                for (final item in transaction.items) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          'JADWAL GANTI OLI BERIKUTNYA',
-                          style: headingStyle(
-                            size: 11,
-                            weight: FontWeight.w800,
-                            color: AutoPasColors.warnFg,
+                        Expanded(
+                          child: Text(
+                            '${item.name} (${item.qty}x)',
+                            style: bodyStyle(
+                              size: 13.5,
+                              weight: FontWeight.w500,
+                              color: AutoPasColors.ink,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(width: 12),
                         Text(
-                          nextOil,
-                          style: headingStyle(
-                            size: 14,
-                            weight: FontWeight.w700,
-                            color: AutoPasColors.warnFg,
-                            tabular: true,
-                          ),
+                          formatRupiah(item.lineTotal),
+                          style: headingStyle(size: 14, tabular: true),
                         ),
                       ],
                     ),
                   ),
+                  const Hairline(),
                 ],
-                const SizedBox(height: 14),
-                AutoPasButton.outline(
-                  label: 'Salin Ringkasan Nota',
-                  icon: Icons.copy_rounded,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: summaryText));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Ringkasan nota disalin.')),
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(height: 8),
-                AutoPasButton.whatsapp(
-                  label: 'Kirim / Tanya Bengkel via WA',
-                  onPressed: () async {
-                    final uri = buildWaUrl(
-                      phone: customer?.phoneWa ?? '6281234567890',
-                      message: summaryText,
-                    );
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  },
-                ),
+                if (transaction.discount > 0) ...[
+                  _kvRow('Diskon', '-${formatRupiah(transaction.discount)}'),
+                  const Hairline(),
+                ],
+                if (transaction.paymentMethod == PaymentMethod.cash) ...[
+                  _kvRow(
+                    'Tunai Diterima',
+                    formatRupiah(transaction.cashReceived),
+                  ),
+                  const Hairline(),
+                  _kvRow('Kembalian', formatRupiah(transaction.changeAmount)),
+                  const Hairline(),
+                ],
+                if (nextOil != null)
+                  Container(
+                    width: double.infinity,
+                    color: AutoPasColors.tonal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Jadwal Oli Berikutnya',
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.warn,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          nextOil,
+                          style: headingStyle(size: 17, tabular: true),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
+            ),
+          ),
+          const Hairline(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  AutoPasButton.outline(
+                    label: 'Salin Ringkasan Nota',
+                    height: 46,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: summaryText));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Ringkasan nota disalin.')),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  AutoPasButton.whatsapp(
+                    label: 'Hubungi Bengkel via WA',
+                    onPressed: () async {
+                      final uri = buildWaUrl(
+                        phone: customer?.phoneWa ?? '6281234567890',
+                        message: summaryText,
+                      );
+                      await launchUrl(uri,
+                          mode: LaunchMode.externalApplication);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -199,27 +199,15 @@ class C7ReceiptDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _kv(String k, String v, {bool bold = false}) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            k,
-            style: bodyStyle(
-              size: bold ? 14 : 12.5,
-              weight: bold ? FontWeight.w700 : FontWeight.w400,
-              color: bold
-                  ? AutoPasColors.textPrimary
-                  : AutoPasColors.textSecondary,
-            ),
-          ),
-          Text(
-            v,
-            style: headingStyle(
-              size: bold ? 16 : 13,
-              weight: bold ? FontWeight.w800 : FontWeight.w600,
-              tabular: true,
-            ),
-          ),
-        ],
+  Widget _kvRow(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(k,
+                style: bodyStyle(size: 13, color: AutoPasColors.textMuted)),
+            Text(v, style: headingStyle(size: 14, tabular: true)),
+          ],
+        ),
       );
 }

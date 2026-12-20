@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -28,6 +28,7 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
 
     final svcCount =
         snap.catalog.where((c) => c.type == CatalogItemType.service).length;
+    final lowCount = snap.catalog.where((c) => c.isLowStock).length;
     final items = snap.catalog.where((c) {
       return switch (_filter) {
         _CatalogFilter.all => true,
@@ -39,55 +40,29 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
 
     return Column(
       children: [
-        DarkScreenHeader(
-          topRow: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const AutoPasWordmark(onDark: true, size: 19),
-              TextButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const P10AddItemScreen()),
-                  );
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: AutoPasColors.crimson,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  minimumSize: const Size(0, 34),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: Text(
-                  '+ Tambah',
-                  style: headingStyle(
-                    size: 12,
-                    weight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+        V2TopBar(
+          title: Text('Katalog & Stok', style: headingStyle(size: 22)),
+          trailing: AutoPasButton.primary(
+            label: '+ Tambah',
+            expand: false,
+            height: 36,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const P10AddItemScreen()),
+              );
+            },
           ),
-          title: 'Katalog & Stok',
-          subtitle: 'Kelola jasa servis, harga, dan stok oli/sparepart.',
-          bottom: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _chip(_CatalogFilter.all, 'Semua (${snap.catalog.length})'),
-                const SizedBox(width: 8),
-                _chip(_CatalogFilter.service, 'Jasa ($svcCount)'),
-                const SizedBox(width: 8),
-                _chip(_CatalogFilter.goods, 'Oli/Part'),
-                const SizedBox(width: 8),
-                _chip(_CatalogFilter.low, 'Tipis'),
-              ],
-            ),
+          bottom: V2UnderlineTabs(
+            labels: [
+              'Semua (${snap.catalog.length})',
+              'Jasa ($svcCount)',
+              'Oli/Part',
+              'Tipis ($lowCount)',
+            ],
+            currentIndex: _CatalogFilter.values.indexOf(_filter),
+            onTap: (i) =>
+                setState(() => _filter = _CatalogFilter.values[i]),
           ),
         ),
         Expanded(
@@ -97,85 +72,92 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
                       style: bodyStyle(size: 13)),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.zero,
                   itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const Hairline(),
                   itemBuilder: (_, idx) {
                     final item = items[idx];
-                    return SectionCard(
+                    return Container(
+                      color: item.isLowStock
+                          ? AutoPasColors.tonal
+                          : AutoPasColors.ground,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 15,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    StatusPill(
-                                      label: switch (item.type) {
-                                        CatalogItemType.service => 'JASA',
-                                        CatalogItemType.oil => 'OLI',
-                                        CatalogItemType.part => 'PART',
-                                      },
-                                      backgroundColor:
-                                          item.type == CatalogItemType.service
-                                              ? AutoPasColors.infoBg
-                                              : AutoPasColors.canvas,
-                                      foregroundColor:
-                                          item.type == CatalogItemType.service
-                                              ? AutoPasColors.infoFg
-                                              : AutoPasColors.textSecondary,
-                                    ),
-                                    if (item.isLowStock) ...[
-                                      const SizedBox(width: 6),
-                                      StatusPill.warn('TIPIS'),
-                                    ],
-                                  ],
+                                Text(
+                                  item.name,
+                                  style: bodyStyle(
+                                    size: 14,
+                                    weight: FontWeight.w600,
+                                    color: AutoPasColors.ink,
+                                  ),
                                 ),
-                                const SizedBox(height: 6),
-                                Text(item.name, style: headingStyle(size: 15)),
                                 const SizedBox(height: 2),
                                 Text(
                                   item.tracksStock
-                                      ? '${item.sku} · ${formatRupiah(item.price)}'
+                                      ? '${item.sku} · ${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
                                       : '${item.sku} · ${item.durationMin} menit · ${formatRupiah(item.price)}',
-                                  style: bodyStyle(size: 12, tabular: true),
+                                  style: bodyStyle(
+                                    size: 11.5,
+                                    weight: item.isLowStock
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: item.isLowStock
+                                        ? AutoPasColors.warn
+                                        : AutoPasColors.textMuted,
+                                    tabular: true,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 10),
                           if (item.tracksStock)
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                IconButton(
-                                  onPressed: () => ref
+                                _stepBtn(
+                                  label: '−',
+                                  filled: false,
+                                  onTap: () => ref
                                       .read(appStateProvider.notifier)
                                       .adjustStock(item.id, -1),
-                                  icon: const Icon(Icons.remove_circle_outline),
                                 ),
-                                Text(
-                                  '${item.stock}',
-                                  style: headingStyle(
-                                    size: 15,
-                                    weight: FontWeight.w800,
-                                    color: item.isLowStock
-                                        ? AutoPasColors.warnFg
-                                        : AutoPasColors.textPrimary,
-                                    tabular: true,
+                                SizedBox(
+                                  width: 30,
+                                  child: Text(
+                                    '${item.stock}',
+                                    textAlign: TextAlign.center,
+                                    style: headingStyle(
+                                      size: 15.5,
+                                      color: item.isLowStock
+                                          ? AutoPasColors.warn
+                                          : AutoPasColors.ink,
+                                      tabular: true,
+                                    ),
                                   ),
                                 ),
-                                IconButton(
-                                  onPressed: () => ref
+                                _stepBtn(
+                                  label: '+',
+                                  filled: true,
+                                  onTap: () => ref
                                       .read(appStateProvider.notifier)
                                       .adjustStock(item.id, 1),
-                                  icon: const Icon(Icons.add_circle_rounded),
-                                  color: AutoPasColors.crimson,
                                 ),
                               ],
                             )
                           else
-                            IconButton(
+                            AutoPasButton.outline(
+                              label: 'Edit',
+                              expand: false,
+                              height: 32,
                               onPressed: () {
                                 Navigator.push(
                                   context,
@@ -185,7 +167,6 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
                                   ),
                                 );
                               },
-                              icon: const Icon(Icons.edit_outlined, size: 20),
                             ),
                         ],
                       ),
@@ -197,31 +178,32 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
     );
   }
 
-  Widget _chip(_CatalogFilter filter, String label) {
-    final active = _filter == filter;
-    return InkWell(
-      onTap: () => setState(() => _filter = filter),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color:
-              active ? AutoPasColors.crimson : AutoPasColors.carbonSurface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color:
-                active ? AutoPasColors.crimson : AutoPasColors.carbonBorder,
+  Widget _stepBtn({
+    required String label,
+    required bool filled,
+    required VoidCallback onTap,
+  }) =>
+      InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: filled ? AutoPasColors.ink : AutoPasColors.surface,
+            borderRadius: BorderRadius.circular(6),
+            border:
+                filled ? null : Border.all(color: AutoPasColors.hairline),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: bodyStyle(
+              size: 16,
+              weight: FontWeight.w700,
+              color: filled ? Colors.white : AutoPasColors.ink,
+            ),
           ),
         ),
-        child: Text(
-          label,
-          style: headingStyle(
-            size: 12,
-            weight: FontWeight.w700,
-            color: active ? Colors.white : AutoPasColors.onDarkMuted,
-          ),
-        ),
-      ),
-    );
-  }
+      );
 }

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme.dart';
@@ -36,109 +36,135 @@ class _P7bWhatsappPreviewScreenState extends State<P7bWhatsappPreviewScreen> {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                StatusPill.safe('WA.ME GRATIS'),
-              ],
+          V2TopBar(
+            showBack: true,
+            title: Text(widget.title, style: headingStyle(size: 20)),
+            trailing: Text(
+              'Gratis',
+              style: bodyStyle(
+                size: 12,
+                weight: FontWeight.w600,
+                color: AutoPasColors.safe,
+              ),
             ),
-            title: widget.title,
-            subtitle:
-                '${widget.customerName} · ${formatWaDisplay(widget.phoneWa)}',
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                SectionCard(
+                Container(
+                  color: AutoPasColors.tonal,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 6),
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _includeInvite,
-                    activeThumbColor: AutoPasColors.crimson,
-                    title: Text(
-                      'Sertakan ajakan install AutoPas Customer',
-                      style: bodyStyle(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: AutoPasColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Opsional — pelanggan tetap terima nota tanpa aplikasi.',
-                      style: bodyStyle(size: 11.5),
-                    ),
-                    onChanged: (v) => setState(() => _includeInvite = v),
+                    horizontal: 20,
+                    vertical: 12,
                   ),
-                ),
-                const SizedBox(height: 12),
-                SectionCard(
-                  color: const Color(0xFFECFDF5),
-                  borderColor: const Color(0xFFA7F3D0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PRATINJAU PESAN WHATSAPP',
-                        style: headingStyle(
-                          size: 10.5,
-                          weight: FontWeight.w800,
-                          color: AutoPasColors.safeFg,
-                        ),
+                        '${widget.customerName} · ${formatWaDisplay(widget.phoneWa)}',
+                        style: headingStyle(size: 15, tabular: true),
                       ),
-                      const SizedBox(height: 8),
-                      SelectableText(
-                        message,
+                      Text(
+                        'Nota & pengingat dikirim langsung via tautan wa.me.',
                         style: bodyStyle(
-                          size: 13,
-                          color: AutoPasColors.textPrimary,
-                          height: 1.45,
+                          size: 12,
+                          color: AutoPasColors.textMuted,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                AutoPasButton.whatsapp(
-                  label: 'Buka WhatsApp (wa.me)',
-                  onPressed: () async {
-                    final ok = await launchUrl(
-                      waUrl,
-                      mode: LaunchMode.externalApplication,
-                    );
-                    if (!ok && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Tidak dapat membuka WhatsApp. Silakan salin pesan.'),
-                        ),
-                      );
-                    }
-                  },
+                const Hairline(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _includeInvite,
+                    activeThumbColor: AutoPasColors.safe,
+                    title: Text(
+                      'Sertakan ajakan install AutoPas Customer',
+                      style: bodyStyle(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.ink,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Opsional — pelanggan tetap terima nota tanpa aplikasi.',
+                      style: bodyStyle(
+                        size: 11.5,
+                        color: AutoPasColors.textMuted,
+                      ),
+                    ),
+                    onChanged: (v) => setState(() => _includeInvite = v),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                AutoPasButton.outline(
-                  label: 'Salin Pesan',
-                  icon: Icons.copy_rounded,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: message));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Pesan WhatsApp disalin.')),
-                      );
-                    }
-                  },
+                const Hairline(),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AutoPasColors.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AutoPasColors.hairline),
+                    ),
+                    child: SelectableText(
+                      message,
+                      style: bodyStyle(
+                        size: 13,
+                        color: AutoPasColors.ink,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
                 ),
               ],
+            ),
+          ),
+          const Hairline(anchor: true),
+          Container(
+            color: AutoPasColors.surface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  AutoPasButton.whatsapp(
+                    label: 'Buka WhatsApp (wa.me)',
+                    onPressed: () async {
+                      final ok = await launchUrl(
+                        waUrl,
+                        mode: LaunchMode.externalApplication,
+                      );
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Tidak dapat membuka WhatsApp. Silakan salin pesan.'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  AutoPasButton.outline(
+                    label: 'Salin Pesan',
+                    height: 46,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: message));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Pesan WhatsApp disalin.')),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],

@@ -16,98 +16,109 @@ class C1SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AutoPasColors.carbon,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (onBackToLauncher != null)
-                    TextButton.icon(
-                      onPressed: onBackToLauncher,
-                      icon: const Icon(Icons.swap_horiz_rounded,
-                          size: 18, color: AutoPasColors.onDarkMuted),
-                      label: Text(
-                        'Ganti Mode',
-                        style: bodyStyle(
-                            size: 12, color: AutoPasColors.onDarkMuted),
-                      ),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  StatusPill.gold('CUSTOMER'),
-                ],
-              ),
-              const Spacer(),
-              Center(
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AutoPasColors.carbonSurface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AutoPasColors.carbonBorder),
-                  ),
-                  child: Image.asset(
-                    'assets/images/smkn_pasirian.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Center(child: AutoPasWordmark(onDark: true, size: 34)),
-              const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  'Bengkel Teaching Factory TKRO\nSMK Negeri Pasirian · Widya Margatama',
-                  textAlign: TextAlign.center,
-                  style: bodyStyle(
-                    size: 13.5,
-                    color: AutoPasColors.onDarkMuted,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AutoPasColors.carbonSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AutoPasColors.carbonBorder),
-                ),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.info_outline_rounded,
-                        color: AutoPasColors.gold, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Aplikasi ini opsional. Data servis & pengingat oli dari kasir otomatis tersinkron lewat nomor WhatsApp Anda.',
-                        style: bodyStyle(
-                          size: 12,
-                          color: AutoPasColors.onDarkMuted,
-                          height: 1.4,
+                    if (onBackToLauncher != null)
+                      Flexible(
+                        child: InkWell(
+                          onTap: onBackToLauncher,
+                          child: Text(
+                            '← Ganti Mode',
+                            overflow: TextOverflow.ellipsis,
+                            style: bodyStyle(
+                              size: 12,
+                              weight: FontWeight.w500,
+                              color: AutoPasColors.textMuted,
+                            ),
+                          ),
                         ),
+                      )
+                    else
+                      Expanded(
+                        child: Text(
+                          'AutoPas Customer · Opsional',
+                          overflow: TextOverflow.ellipsis,
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w500,
+                            color: AutoPasColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'SMKN Pasirian',
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.crimson,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              AutoPasButton.primary(
-                label: 'Masuk dengan WhatsApp',
-                icon: Icons.arrow_forward_rounded,
-                onPressed: onContinue,
+            ),
+            const Hairline(),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/images/smkn_pasirian.png',
+                    width: 72,
+                    height: 92,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 16),
+                  const AutoPasWordmark(size: 40),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Bengkel Mobil Teaching Factory TKRO\nWidya Margatama · Lumajang',
+                    textAlign: TextAlign.center,
+                    style: bodyStyle(
+                      size: 14,
+                      color: AutoPasColors.textMuted,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const Spacer(),
+            const Hairline(anchor: true),
+            Container(
+              width: double.infinity,
+              color: AutoPasColors.tonal,
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Aplikasi ini opsional. Nota servis & pengingat ganti oli dari kasir otomatis terhubung lewat nomor WhatsApp Anda.',
+                    style: bodyStyle(
+                      size: 13,
+                      color: AutoPasColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AutoPasButton.primary(
+                    label: 'Masuk dengan WhatsApp',
+                    onPressed: onContinue,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

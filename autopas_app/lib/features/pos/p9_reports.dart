@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -20,7 +20,7 @@ class P9ReportsScreen extends ConsumerStatefulWidget {
 }
 
 class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
-  int _tab = 0; // 0 = Transaksi, 1 = Perlu Diingatkan
+  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
     final cash = snap.transactions
         .where((t) => t.paymentMethod == PaymentMethod.cash)
         .fold<int>(0, (s, t) => s + t.total);
-    final qrisRatio = total == 0 ? 0.5 : (qris / total).clamp(0.0, 1.0);
+    final qrisPct = total == 0 ? 50 : ((qris * 100) / total).round();
 
     final today = dateOnly(DateTime.now());
     final dueItems = <(Vehicle, Customer, OilReminder, OilEvaluation)>[];
@@ -54,117 +54,113 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
 
     return Column(
       children: [
-        DarkScreenHeader(
-          topRow: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const AutoPasWordmark(onDark: true, size: 19),
-              if (widget.onBackToLauncher != null)
-                TextButton.icon(
-                  onPressed: widget.onBackToLauncher,
-                  icon: const Icon(Icons.swap_horiz_rounded,
-                      size: 16, color: AutoPasColors.onDarkMuted),
-                  label: Text(
+        V2TopBar(
+          title: Text('Laporan & Pengingat', style: headingStyle(size: 22)),
+          trailing: widget.onBackToLauncher == null
+              ? Text(
+                  formatDateId(DateTime.now()),
+                  style: bodyStyle(
+                    size: 12,
+                    color: AutoPasColors.textMuted,
+                    tabular: true,
+                  ),
+                )
+              : InkWell(
+                  onTap: widget.onBackToLauncher,
+                  child: Text(
                     'Ganti Mode',
-                    style:
-                        bodyStyle(size: 12, color: AutoPasColors.onDarkMuted),
+                    style: bodyStyle(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: AutoPasColors.crimson,
+                    ),
                   ),
                 ),
-            ],
-          ),
-          title: 'Laporan & Pengingat',
-          subtitle: 'Hari Ini · ${formatDateId(DateTime.now())}',
-          bottom: Row(
-            children: [
-              Expanded(child: _tabBtn(0, 'Transaksi (${snap.transactions.length})')),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: _tabBtn(1, 'Perlu Diingatkan (${dueItems.length})')),
-            ],
-          ),
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
+        Container(
+          width: double.infinity,
+          color: AutoPasColors.tonal,
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Text(
+                formatRupiah(total),
+                style: headingStyle(size: 38, tabular: true, height: 1.05),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 10,
+                child: Row(
                   children: [
-                    Text('KOMPOSISI QRIS VS TUNAI',
-                        style: headingStyle(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AutoPasColors.textSecondary,
-                        )),
-                    const SizedBox(height: 6),
-                    Text(
-                      formatRupiah(total),
-                      style: headingStyle(
-                        size: 22,
-                        weight: FontWeight.w800,
-                        tabular: true,
-                      ),
+                    Expanded(
+                      flex: qrisPct.clamp(1, 99),
+                      child: Container(color: AutoPasColors.ink),
                     ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox(
-                        height: 12,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: (qrisRatio * 100).round().clamp(1, 99),
-                              child: Container(color: AutoPasColors.infoFg),
-                            ),
-                            Expanded(
-                              flex: ((1 - qrisRatio) * 100).round().clamp(1, 99),
-                              child: Container(color: AutoPasColors.safeFg),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'QRIS: ${formatRupiah(qris)}',
-                            overflow: TextOverflow.ellipsis,
-                            style: headingStyle(
-                              size: 12,
-                              weight: FontWeight.w700,
-                              color: AutoPasColors.infoFg,
-                              tabular: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Tunai: ${formatRupiah(cash)}',
-                            textAlign: TextAlign.end,
-                            overflow: TextOverflow.ellipsis,
-                            style: headingStyle(
-                              size: 12,
-                              weight: FontWeight.w700,
-                              color: AutoPasColors.safeFg,
-                              tabular: true,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      flex: (100 - qrisPct).clamp(1, 99),
+                      child: Container(color: AutoPasColors.safe),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              if (_tab == 0)
-                for (final tx in snap.transactions)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: SectionCard(
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'QRIS · ${formatRupiah(qris)} ($qrisPct%)',
+                      overflow: TextOverflow.ellipsis,
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.ink,
+                        tabular: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Tunai · ${formatRupiah(cash)} (${100 - qrisPct}%)',
+                      textAlign: TextAlign.end,
+                      overflow: TextOverflow.ellipsis,
+                      style: bodyStyle(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AutoPasColors.safe,
+                        tabular: true,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Hairline(),
+        V2UnderlineTabs(
+          labels: [
+            'Transaksi (${snap.transactions.length})',
+            'Perlu Diingatkan (${dueItems.length})',
+          ],
+          currentIndex: _tab,
+          onTap: (i) => setState(() => _tab = i),
+        ),
+        const Hairline(anchor: true),
+        Expanded(
+          child: _tab == 0
+              ? ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: snap.transactions.length,
+                  separatorBuilder: (_, _) => const Hairline(),
+                  itemBuilder: (_, idx) {
+                    final tx = snap.transactions[idx];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 14,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
@@ -173,69 +169,77 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                               children: [
                                 Text(
                                   tx.invoiceNo,
-                                  style: headingStyle(
-                                    size: 13,
-                                    weight: FontWeight.w700,
-                                    tabular: true,
-                                  ),
+                                  style: headingStyle(size: 14, tabular: true),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${snap.vehicleById(tx.vehicleId)?.plateNo ?? '-'} · ${tx.paymentMethod == PaymentMethod.qris ? 'QRIS' : 'Tunai'}',
-                                  style: bodyStyle(size: 12, tabular: true),
+                                  style: bodyStyle(
+                                    size: 12,
+                                    color: AutoPasColors.textMuted,
+                                    tabular: true,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           Text(
                             formatRupiah(tx.total),
-                            style: headingStyle(
-                              size: 14,
-                              weight: FontWeight.w800,
-                              tabular: true,
-                            ),
+                            style: headingStyle(size: 15.5, tabular: true),
                           ),
                         ],
                       ),
-                    ),
-                  )
-              else
-                for (final entry in dueItems)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: SectionCard(
-                      borderColor: entry.$4.status == OilStatus.overdue
-                          ? const Color(0xFFFECACA)
-                          : AutoPasColors.border,
-                      color: entry.$4.status == OilStatus.overdue
-                          ? AutoPasColors.dangerBg
-                          : AutoPasColors.surface,
+                    );
+                  },
+                )
+              : ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: dueItems.length,
+                  separatorBuilder: (_, _) => const Hairline(),
+                  itemBuilder: (_, idx) {
+                    final entry = dueItems[idx];
+                    final isOverdue = entry.$4.status == OilStatus.overdue;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 15,
+                      ),
                       child: Row(
                         children: [
+                          SizedBox(
+                            width: 86,
+                            child: Text(
+                              entry.$1.plateNo,
+                              style: headingStyle(size: 15, tabular: true),
+                            ),
+                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    PlateBadge(entry.$1.plateNo),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: StatusPill.fromOilStatus(
-                                        entry.$4.status,
-                                        entry.$4.label,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
                                 Text(
-                                  '${entry.$2.name} · ${entry.$1.displayName}',
-                                  style: headingStyle(size: 14),
+                                  '${entry.$2.name} · ${entry.$1.model}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 13,
+                                    weight: FontWeight.w600,
+                                    color: AutoPasColors.ink,
+                                  ),
                                 ),
+                                const SizedBox(height: 2),
                                 Text(
-                                  'Target ${formatKm(entry.$3.targetKm)} / ${formatDateId(entry.$3.targetDate)}',
-                                  style: bodyStyle(size: 12, tabular: true),
+                                  isOverdue
+                                      ? 'Lewat ${formatKm(entry.$4.remainingKm.abs())} · Target ${formatKm(entry.$3.targetKm)}'
+                                      : 'Sisa ${formatKm(entry.$4.remainingKm)} · Target ${formatKm(entry.$3.targetKm)}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodyStyle(
+                                    size: 11.5,
+                                    weight: FontWeight.w600,
+                                    color: isOverdue
+                                        ? AutoPasColors.crimson
+                                        : AutoPasColors.warn,
+                                    tabular: true,
+                                  ),
                                 ),
                               ],
                             ),
@@ -243,7 +247,9 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                           const SizedBox(width: 8),
                           AutoPasButton.whatsapp(
                             label: 'WA',
+                            icon: null,
                             expand: false,
+                            height: 32,
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -269,42 +275,11 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-            ],
-          ),
+                    );
+                  },
+                ),
         ),
       ],
-    );
-  }
-
-  Widget _tabBtn(int idx, String label) {
-    final active = _tab == idx;
-    return InkWell(
-      onTap: () => setState(() => _tab = idx),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color:
-              active ? AutoPasColors.crimson : AutoPasColors.carbonSurface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color:
-                active ? AutoPasColors.crimson : AutoPasColors.carbonBorder,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          overflow: TextOverflow.ellipsis,
-          style: headingStyle(
-            size: 11.5,
-            weight: FontWeight.w700,
-            color: active ? Colors.white : AutoPasColors.onDarkMuted,
-          ),
-        ),
-      ),
     );
   }
 }

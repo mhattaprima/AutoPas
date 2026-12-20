@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -87,46 +87,29 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
     return Scaffold(
       body: Column(
         children: [
-          DarkScreenHeader(
-            topRow: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AutoPasColors.onDark),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 10),
-                StatusPill.gold('TANPA APLIKASI'),
-              ],
-            ),
-            title: 'Input Walk-in Baru',
-            subtitle:
-                'Pelanggan tidak wajib mengunduh aplikasi AutoPas Customer.',
+          V2TopBar(
+            showBack: true,
+            title: Text('Walk-in Tanpa App', style: headingStyle(size: 20)),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AutoPasColors.infoBg,
-                    borderRadius: BorderRadius.circular(10),
+                  color: AutoPasColors.tonal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
                   ),
                   child: Text(
-                    'Nota & pengingat oli tetap tersinkron otomatis jika suatu hari pelanggan install aplikasi memakai nomor WA ini.',
-                    style: bodyStyle(
-                      size: 12,
-                      color: AutoPasColors.infoFg,
-                      height: 1.35,
-                    ),
+                    'Pelanggan tidak wajib mengunduh aplikasi. Nota & pengingat oli tetap tersinkron jika suatu hari login memakai nomor WA ini.',
+                    style: bodyStyle(size: 12, height: 1.4),
                   ),
                 ),
-                const SizedBox(height: 12),
-                SectionCard(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppInputField(
                         key: const Key('p3b_name'),
@@ -134,7 +117,7 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                         controller: _nameCtrl,
                         hint: 'Pak Anton',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       AppInputField(
                         key: const Key('p3b_wa'),
                         label: 'Nomor WhatsApp',
@@ -143,7 +126,7 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                         hint: '821-9999-8888',
                         keyboardType: TextInputType.phone,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
@@ -166,7 +149,7 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
@@ -188,7 +171,7 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       AppInputField(
                         key: const Key('p3b_complaint'),
                         label: 'Keluhan / Permintaan Servis',
@@ -200,40 +183,43 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         value: _sendWa,
-                        activeThumbColor: AutoPasColors.crimson,
+                        activeThumbColor: AutoPasColors.safe,
                         title: Text(
-                          'Kirim pengingat oli via WhatsApp',
+                          'Kirim pengingat oli via WA',
                           style: bodyStyle(
-                            size: 13,
+                            size: 13.5,
                             weight: FontWeight.w600,
-                            color: AutoPasColors.textPrimary,
+                            color: AutoPasColors.ink,
                           ),
                         ),
                         onChanged: (v) => setState(() => _sendWa = v),
                       ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _error!,
+                          style: bodyStyle(
+                            size: 12.5,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.crimson,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      AutoPasButton.outline(
+                        label: _saving ? 'Menyimpan...' : 'Simpan ke Antrian',
+                        height: 46,
+                        onPressed:
+                            _saving ? null : () => _submit(goCashier: false),
+                      ),
+                      const SizedBox(height: 8),
+                      AutoPasButton.primary(
+                        label: 'Langsung Kasir →',
+                        onPressed:
+                            _saving ? null : () => _submit(goCashier: true),
+                      ),
                     ],
                   ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    _error!,
-                    style: bodyStyle(
-                      size: 12.5,
-                      weight: FontWeight.w600,
-                      color: AutoPasColors.dangerFg,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
-                AutoPasButton.carbon(
-                  label: _saving ? 'Menyimpan...' : 'Simpan ke Antrian',
-                  onPressed: _saving ? null : () => _submit(goCashier: false),
-                ),
-                const SizedBox(height: 8),
-                AutoPasButton.primary(
-                  label: 'Langsung Kasir →',
-                  onPressed: _saving ? null : () => _submit(goCashier: true),
                 ),
               ],
             ),
