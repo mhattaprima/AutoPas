@@ -73,8 +73,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Spooring 3D'), findsOneWidget);
 
-    // Edit & Hapus (CRUD) on Spooring 3D
+    // Edit & Hapus (CRUD) on Spooring 3D must go through Edit button
     await tester.tap(find.text('Spooring 3D'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Item & Harga'), findsNothing);
+    await tester.tap(find.descendant(
+      of: find.ancestor(
+        of: find.text('Spooring 3D'),
+        matching: find.byType(Row),
+      ),
+      matching: find.text('Edit'),
+    ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hapus Item'));
     await tester.pumpAndSettle();
@@ -82,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Spooring 3D'), findsNothing);
 
-    // Open an oil item directly by tapping its row to verify Oli/Part is editable
+    // Oil/Part row text does not open edit; only its Edit button does
     await tester.tap(find.textContaining('Semua ('));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -91,6 +100,14 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(find.text('Fastron Techno 10W-40'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Item & Harga'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('edit_oil-fastron')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byKey(const Key('edit_oil-fastron')));
     await tester.pumpAndSettle();
     expect(find.text('Edit Item & Harga'), findsOneWidget);
     expect(find.text('Hapus Item'), findsOneWidget);

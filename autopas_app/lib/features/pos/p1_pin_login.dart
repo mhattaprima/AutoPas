@@ -91,7 +91,7 @@ class _P1PinLoginScreenState extends State<P1PinLoginScreen> {
               fit: BoxFit.contain,
             ),
             const SizedBox(height: 10),
-            Text('Rizky Pratama', style: headingStyle(size: 26)),
+            Text('Selamat Datang', style: headingStyle(size: 26)),
             const SizedBox(height: 4),
             Text(
               'Masukkan PIN 6 digit untuk membuka kasir',

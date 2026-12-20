@@ -111,88 +111,100 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        P10AddItemScreen(existing: item),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.isActive
+                                      ? item.name
+                                      : '${item.name} · Nonaktif',
+                                  style: bodyStyle(
+                                    size: 14,
+                                    weight: FontWeight.w600,
+                                    color: item.isActive
+                                        ? AutoPasColors.ink
+                                        : AutoPasColors.textMuted,
                                   ),
-                                );
-                              },
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.isActive
-                                        ? item.name
-                                        : '${item.name} · Nonaktif',
-                                    style: bodyStyle(
-                                      size: 14,
-                                      weight: FontWeight.w600,
-                                      color: item.isActive
-                                          ? AutoPasColors.ink
-                                          : AutoPasColors.textMuted,
-                                    ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.tracksStock
+                                      ? '${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
+                                      : '± ${item.durationMin} menit · ${formatRupiah(item.price)}',
+                                  style: bodyStyle(
+                                    size: 11.5,
+                                    weight: item.isLowStock
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: item.isLowStock
+                                        ? AutoPasColors.warn
+                                        : AutoPasColors.textMuted,
+                                    tabular: true,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item.tracksStock
-                                        ? '${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
-                                        : '± ${item.durationMin} menit · ${formatRupiah(item.price)}',
-                                    style: bodyStyle(
-                                      size: 11.5,
-                                      weight: item.isLowStock
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                      color: item.isLowStock
-                                          ? AutoPasColors.warn
-                                          : AutoPasColors.textMuted,
-                                      tabular: true,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 10),
                           if (item.tracksStock)
-                            Row(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                _stepBtn(
-                                  label: '−',
-                                  filled: false,
-                                  onTap: () => ref
-                                      .read(appStateProvider.notifier)
-                                      .adjustStock(item.id, -1),
+                                AutoPasButton.outline(
+                                  key: Key('edit_${item.id}'),
+                                  label: 'Edit',
+                                  expand: false,
+                                  height: 32,
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            P10AddItemScreen(existing: item),
+                                      ),
+                                    );
+                                  },
                                 ),
-                                SizedBox(
-                                  width: 30,
-                                  child: Text(
-                                    '${item.stock}',
-                                    textAlign: TextAlign.center,
-                                    style: headingStyle(
-                                      size: 15.5,
-                                      color: item.isLowStock
-                                          ? AutoPasColors.warn
-                                          : AutoPasColors.ink,
-                                      tabular: true,
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _stepBtn(
+                                      label: '−',
+                                      filled: false,
+                                      onTap: () => ref
+                                          .read(appStateProvider.notifier)
+                                          .adjustStock(item.id, -1),
                                     ),
-                                  ),
-                                ),
-                                _stepBtn(
-                                  label: '+',
-                                  filled: true,
-                                  onTap: () => ref
-                                      .read(appStateProvider.notifier)
-                                      .adjustStock(item.id, 1),
+                                    SizedBox(
+                                      width: 30,
+                                      child: Text(
+                                        '${item.stock}',
+                                        textAlign: TextAlign.center,
+                                        style: headingStyle(
+                                          size: 15.5,
+                                          color: item.isLowStock
+                                              ? AutoPasColors.warn
+                                              : AutoPasColors.ink,
+                                          tabular: true,
+                                        ),
+                                      ),
+                                    ),
+                                    _stepBtn(
+                                      label: '+',
+                                      filled: true,
+                                      onTap: () => ref
+                                          .read(appStateProvider.notifier)
+                                          .adjustStock(item.id, 1),
+                                    ),
+                                  ],
                                 ),
                               ],
                             )
                           else
                             AutoPasButton.outline(
+                              key: Key('edit_${item.id}'),
                               label: 'Edit',
                               expand: false,
                               height: 32,
