@@ -40,7 +40,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('+ Walk-in'));
+    await tester.tap(find.text('+ Terima Mobil'));
     await tester.pumpAndSettle();
 
     await tester.enterText(
@@ -87,11 +87,11 @@ void main() {
     );
 
     await tester.scrollUntilVisible(
-      find.text('Simpan ke Antrian'),
+      find.text('Masukkan Antrian'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.text('Simpan ke Antrian'));
+    await tester.tap(find.text('Masukkan Antrian'));
     await tester.pumpAndSettle();
 
     expect(find.text('N 1999 AA'), findsOneWidget);

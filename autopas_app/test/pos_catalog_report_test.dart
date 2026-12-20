@@ -45,13 +45,7 @@ void main() {
       ),
       'Spooring 3D',
     );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('p10_sku')),
-        matching: find.byType(TextField),
-      ),
-      'SVC-SP-03',
-    );
+    // Leave SKU empty to verify optional auto-SKU generation
     await tester.enterText(
       find.descendant(
         of: find.byKey(const Key('p10_price')),

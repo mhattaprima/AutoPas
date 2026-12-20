@@ -9,35 +9,37 @@ import '../../data/oil_logic.dart';
 import '../../data/providers.dart';
 import 'p7_success.dart';
 
-class P6PaymentScreen extends ConsumerStatefulWidget {
-  const P6PaymentScreen({
+/// Step 2/2 — Cek odometer, preset oli (jika beli oli), lalu bayar Tunai/QRIS.
+class P5PaymentScreen extends ConsumerStatefulWidget {
+  const P5PaymentScreen({
     super.key,
     required this.customerId,
     required this.vehicleId,
     this.queueId,
-    required this.odometerKm,
-    this.oilPreset,
   });
 
   final String customerId;
   final String vehicleId;
   final String? queueId;
-  final int odometerKm;
-  final OilPreset? oilPreset;
 
   @override
-  ConsumerState<P6PaymentScreen> createState() => _P6PaymentScreenState();
+  ConsumerState<P5PaymentScreen> createState() => _P5PaymentScreenState();
 }
 
-class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
-  PaymentMethod _method = PaymentMethod.cash;
+class _P5PaymentScreenState extends ConsumerState<P5PaymentScreen> {
+  final _odoCtrl = TextEditingController();
   final _discountCtrl = TextEditingController(text: '0');
   final _cashCtrl = TextEditingController();
+  PaymentMethod _method = PaymentMethod.cash;
+  OilPreset _preset = OilPreset.semiSynthetic;
+  bool _showDiscount = false;
+  bool _initialized = false;
   bool _saving = false;
   String? _error;
 
   @override
   void dispose() {
+    _odoCtrl.dispose();
     _discountCtrl.dispose();
     _cashCtrl.dispose();
     super.dispose();
@@ -50,7 +52,32 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
     final cashier = ref.watch(posCashierProvider);
     if (snap == null) return const SizedBox.shrink();
 
+    final vehicle = snap.vehicleById(widget.vehicleId);
+    final customer = snap.customerById(widget.customerId);
+    if (vehicle == null) return const SizedBox.shrink();
+
     final items = buildCartItems(cart, snap.catalog);
+    final hasOil = items.any((i) => i.type == CatalogItemType.oil);
+
+    if (!_initialized) {
+      _odoCtrl.text = vehicle.lastOdometerKm.toString();
+      final oilItem =
+          items.where((i) => i.type == CatalogItemType.oil).toList();
+      if (oilItem.isNotEmpty) {
+        final catOil = snap.catalog
+            .firstWhere((c) => c.id == oilItem.first.catalogItemId);
+        if (catOil.defaultOilPreset != null) {
+          _preset = catOil.defaultOilPreset!;
+        }
+      }
+      _initialized = true;
+    }
+
+    final parsedOdo = parseIntDigits(_odoCtrl.text);
+    final nextKm = parsedOdo + _preset.intervalKm;
+    final nextDate =
+        addMonthsClamped(dateOnly(DateTime.now()), _preset.intervalMonths);
+
     final subtotal = items.fold<int>(0, (s, i) => s + i.lineTotal);
     final discount = parseIntDigits(_discountCtrl.text);
     final total = computeFinalTotal(subtotal: subtotal, discount: discount);
@@ -67,7 +94,7 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
             showBack: true,
             title: Text('Pembayaran', style: headingStyle(size: 20)),
             trailing: Text(
-              '3 / 3',
+              '2 / 2',
               style: headingStyle(
                 size: 14,
                 weight: FontWeight.w600,
@@ -80,18 +107,134 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                Container(
+                  color: AutoPasColors.tonal,
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Total Tagihan · ${items.fold<int>(0, (s, i) => s + i.qty)} item',
-                        style: bodyStyle(
-                          size: 12.5,
-                          weight: FontWeight.w500,
-                          color: AutoPasColors.textMuted,
+                      Row(
+                        children: [
+                          PlateBadge(vehicle.plateNo),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${customer?.name ?? '-'} · ${vehicle.model}',
+                              overflow: TextOverflow.ellipsis,
+                              style: bodyStyle(
+                                size: 13.5,
+                                weight: FontWeight.w600,
+                                color: AutoPasColors.ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      AppInputField(
+                        key: const Key('p5_odo_field'),
+                        label: 'Odometer Saat Servis (km)',
+                        controller: _odoCtrl,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setState(() => _error = null),
+                      ),
+                      if (hasOil) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            for (final p in OilPreset.values) ...[
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () => setState(() => _preset = p),
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _preset == p
+                                          ? AutoPasColors.ink
+                                          : AutoPasColors.surface,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: _preset == p
+                                            ? AutoPasColors.ink
+                                            : AutoPasColors.hairline,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      p.shortLabel,
+                                      textAlign: TextAlign.center,
+                                      style: bodyStyle(
+                                        size: 12,
+                                        weight: FontWeight.w600,
+                                        color: _preset == p
+                                            ? Colors.white
+                                            : AutoPasColors.ink,
+                                        tabular: true,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (p == OilPreset.semiSynthetic)
+                                const SizedBox(width: 8),
+                            ],
+                          ],
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Oli berikutnya: ${formatKm(nextKm)} · ${formatDateId(nextDate)}',
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.warn,
+                            tabular: true,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const Hairline(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Total Tagihan (${items.fold<int>(0, (s, i) => s + i.qty)} item)',
+                              overflow: TextOverflow.ellipsis,
+                              style: bodyStyle(
+                                size: 12.5,
+                                weight: FontWeight.w500,
+                                color: AutoPasColors.textMuted,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            onTap: () =>
+                                setState(() => _showDiscount = !_showDiscount),
+                            child: Text(
+                              _showDiscount
+                                  ? 'Tutup diskon'
+                                  : (discount > 0
+                                      ? 'Diskon -${formatRupiah(discount)}'
+                                      : '+ Diskon'),
+                              style: bodyStyle(
+                                size: 12.5,
+                                weight: FontWeight.w600,
+                                color: AutoPasColors.crimson,
+                                tabular: true,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 2),
                       FittedBox(
@@ -99,32 +242,29 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           formatRupiah(total),
-                          style: headingStyle(
-                            size: 44,
-                            tabular: true,
-                            height: 1.05,
-                          ),
+                          style: headingStyle(size: 42, tabular: true),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      AppInputField(
-                        label: 'Diskon (Rp)',
-                        controller: _discountCtrl,
-                        keyboardType: TextInputType.number,
-                        onChanged: (_) => setState(() {}),
-                      ),
+                      if (_showDiscount) ...[
+                        const SizedBox(height: 10),
+                        AppInputField(
+                          label: 'Diskon (Rp)',
+                          controller: _discountCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 const Hairline(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                   child: Row(
                     children: [
                       Expanded(child: _methodBtn(PaymentMethod.cash, 'Tunai')),
                       const SizedBox(width: 8),
-                      Expanded(
-                          child: _methodBtn(PaymentMethod.qris, 'QRIS Statis')),
+                      Expanded(child: _methodBtn(PaymentMethod.qris, 'QRIS')),
                     ],
                   ),
                 ),
@@ -155,7 +295,7 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                         ),
                         const SizedBox(height: 16),
                         const Hairline(),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         Row(
                           children: [
                             Text(
@@ -198,8 +338,8 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                     child: Column(
                       children: [
                         Container(
-                          width: 156,
-                          height: 156,
+                          width: 148,
+                          height: 148,
                           decoration: BoxDecoration(
                             color: AutoPasColors.surface,
                             borderRadius: BorderRadius.circular(8),
@@ -207,14 +347,13 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                           ),
                           alignment: Alignment.center,
                           child: const Icon(Icons.qr_code_2_rounded,
-                              size: 118, color: AutoPasColors.ink),
+                              size: 112, color: AutoPasColors.ink),
                         ),
                         const SizedBox(height: 10),
-                        Text('QRIS Statis · SMKN Pasirian TeFa',
+                        Text('QRIS Statis · SMKN Pasirian',
                             style: headingStyle(size: 15)),
-                        const SizedBox(height: 2),
                         Text(
-                          'Pastikan pelanggan sudah scan & konfirmasi ${formatRupiah(total)}.',
+                          'Pastikan pelanggan sudah bayar ${formatRupiah(total)}.',
                           textAlign: TextAlign.center,
                           style: bodyStyle(
                             size: 12.5,
@@ -226,7 +365,7 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                   ),
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     child: Text(
                       _error!,
                       style: bodyStyle(
@@ -242,16 +381,23 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
           const Hairline(anchor: true),
           Container(
             color: AutoPasColors.surface,
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: SafeArea(
               top: false,
               child: AutoPasButton.primary(
-                label: _saving
-                    ? 'Menyimpan Transaksi...'
-                    : 'Selesaikan Pembayaran',
+                label: _saving ? 'Menyimpan...' : 'Selesaikan Pembayaran',
                 onPressed: !canPay
                     ? null
                     : () async {
+                        final odo = parseIntDigits(_odoCtrl.text);
+                        final odoErr = validateOdometerInput(
+                          inputKm: odo,
+                          lastOdometerKm: vehicle.lastOdometerKm,
+                        );
+                        if (odoErr != null) {
+                          setState(() => _error = odoErr);
+                          return;
+                        }
                         setState(() {
                           _saving = true;
                           _error = null;
@@ -263,7 +409,7 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                                 customerId: widget.customerId,
                                 vehicleId: widget.vehicleId,
                                 queueId: widget.queueId,
-                                odometerKm: widget.odometerKm,
+                                odometerKm: odo,
                                 items: items,
                                 discount: discount,
                                 paymentMethod: _method,
@@ -271,7 +417,7 @@ class _P6PaymentScreenState extends ConsumerState<P6PaymentScreen> {
                                     ? cashReceived
                                     : total,
                                 cashierName: cashier,
-                                oilPreset: widget.oilPreset,
+                                oilPreset: hasOil ? _preset : null,
                               );
                           ref.read(cartProvider.notifier).clear();
                           if (!context.mounted) return;

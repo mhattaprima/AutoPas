@@ -38,7 +38,6 @@ String buildReceiptWaMessage({
   required int total,
   required String paymentLabel,
   String? nextOilSummary,
-  bool includeAppInvite = true,
 }) {
   final lines = [
     'Halo $customerName,',
@@ -53,10 +52,6 @@ String buildReceiptWaMessage({
       'Jadwal Ganti Oli Berikutnya:',
       nextOilSummary,
     ],
-    if (includeAppInvite) ...[
-      '',
-      'Opsional: Anda bisa install aplikasi AutoPas Customer untuk memantau pengingat oli & riwayat nota cukup dengan nomor WA ini.',
-    ],
     '',
     'Salam hangat,\nTim AutoPas SMKN Pasirian',
   ];
@@ -69,21 +64,15 @@ String buildOilReminderWaMessage({
   required String plateNo,
   required String oilStatusLabel,
   required String targetSummary,
-  bool includeAppInvite = true,
 }) {
-  final lines = [
+  return [
     'Halo $customerName,',
-    'Pengingat perawatan oli dari *Bengkel AutoPas — SMKN Pasirian*.',
+    'Pengingat ganti oli dari *Bengkel AutoPas — SMKN Pasirian*.',
     '',
     'Kendaraan: $vehicleLabel ($plateNo)',
     'Status: *$oilStatusLabel*',
     'Jadwal: $targetSummary',
     '',
     'Silakan mampir ke Bengkel Teaching Factory SMKN Pasirian untuk ganti oli & cek kendaraan.',
-    if (includeAppInvite) ...[
-      '',
-      'Opsional: Pantau riwayat servis Anda lewat aplikasi AutoPas Customer menggunakan nomor WA ini.',
-    ],
-  ];
-  return lines.join('\n');
+  ].join('\n');
 }

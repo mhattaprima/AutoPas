@@ -6,47 +6,30 @@ import '../../core/theme.dart';
 import '../../core/wa.dart';
 import '../../core/widgets.dart';
 
-class P7bWhatsappPreviewScreen extends StatefulWidget {
+class P7bWhatsappPreviewScreen extends StatelessWidget {
   const P7bWhatsappPreviewScreen({
     super.key,
     required this.title,
     required this.customerName,
     required this.phoneWa,
-    required this.messageBuilder,
+    required this.message,
   });
 
   final String title;
   final String customerName;
   final String phoneWa;
-  final String Function(bool includeAppInvite) messageBuilder;
-
-  @override
-  State<P7bWhatsappPreviewScreen> createState() =>
-      _P7bWhatsappPreviewScreenState();
-}
-
-class _P7bWhatsappPreviewScreenState extends State<P7bWhatsappPreviewScreen> {
-  bool _includeInvite = true;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
-    final message = widget.messageBuilder(_includeInvite);
-    final waUrl = buildWaUrl(phone: widget.phoneWa, message: message);
+    final waUrl = buildWaUrl(phone: phoneWa, message: message);
 
     return Scaffold(
       body: Column(
         children: [
           V2TopBar(
             showBack: true,
-            title: Text(widget.title, style: headingStyle(size: 20)),
-            trailing: Text(
-              'Gratis',
-              style: bodyStyle(
-                size: 12,
-                weight: FontWeight.w600,
-                color: AutoPasColors.safe,
-              ),
-            ),
+            title: Text(title, style: headingStyle(size: 20)),
           ),
           Expanded(
             child: ListView(
@@ -58,46 +41,9 @@ class _P7bWhatsappPreviewScreenState extends State<P7bWhatsappPreviewScreen> {
                     horizontal: 20,
                     vertical: 12,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${widget.customerName} · ${formatWaDisplay(widget.phoneWa)}',
-                        style: headingStyle(size: 15, tabular: true),
-                      ),
-                      Text(
-                        'Nota & pengingat dikirim langsung via tautan wa.me.',
-                        style: bodyStyle(
-                          size: 12,
-                          color: AutoPasColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Hairline(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _includeInvite,
-                    activeThumbColor: AutoPasColors.safe,
-                    title: Text(
-                      'Sertakan ajakan install AutoPas Customer',
-                      style: bodyStyle(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: AutoPasColors.ink,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Opsional — pelanggan tetap terima nota tanpa aplikasi.',
-                      style: bodyStyle(
-                        size: 11.5,
-                        color: AutoPasColors.textMuted,
-                      ),
-                    ),
-                    onChanged: (v) => setState(() => _includeInvite = v),
+                  child: Text(
+                    '$customerName · ${formatWaDisplay(phoneWa)}',
+                    style: headingStyle(size: 15, tabular: true),
                   ),
                 ),
                 const Hairline(),
@@ -114,7 +60,7 @@ class _P7bWhatsappPreviewScreenState extends State<P7bWhatsappPreviewScreen> {
                     child: SelectableText(
                       message,
                       style: bodyStyle(
-                        size: 13,
+                        size: 13.5,
                         color: AutoPasColors.ink,
                         height: 1.5,
                       ),
@@ -133,7 +79,7 @@ class _P7bWhatsappPreviewScreenState extends State<P7bWhatsappPreviewScreen> {
               child: Column(
                 children: [
                   AutoPasButton.whatsapp(
-                    label: 'Buka WhatsApp (wa.me)',
+                    label: 'Buka WhatsApp',
                     onPressed: () async {
                       final ok = await launchUrl(
                         waUrl,

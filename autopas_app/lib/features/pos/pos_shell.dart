@@ -10,15 +10,13 @@ import 'p1_pin_login.dart';
 import 'p2_dashboard.dart';
 import 'p3_queue.dart';
 import 'p3b_walkin_form.dart';
-import 'p4_catalog_cart.dart';
+import 'p4_cashier.dart';
 import 'p7b_whatsapp_preview.dart';
 import 'p8_catalog_stock.dart';
 import 'p9_reports.dart';
 
 class AutoPasPosApp extends ConsumerStatefulWidget {
-  const AutoPasPosApp({super.key, this.onBackToLauncher});
-
-  final VoidCallback? onBackToLauncher;
+  const AutoPasPosApp({super.key});
 
   @override
   ConsumerState<AutoPasPosApp> createState() => _AutoPasPosAppState();
@@ -31,7 +29,7 @@ class _AutoPasPosAppState extends ConsumerState<AutoPasPosApp> {
   void _openCashier([QueueItem? queueItem]) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => P4CatalogCartScreen(initialQueueItem: queueItem),
+        builder: (_) => P4CashierScreen(initialQueueItem: queueItem),
       ),
     );
   }
@@ -49,7 +47,6 @@ class _AutoPasPosAppState extends ConsumerState<AutoPasPosApp> {
     if (!_unlocked) {
       return P1PinLoginScreen(
         onUnlocked: () => setState(() => _unlocked = true),
-        onBackToLauncher: widget.onBackToLauncher,
       );
     }
 
@@ -60,6 +57,7 @@ class _AutoPasPosAppState extends ConsumerState<AutoPasPosApp> {
             onOpenWalkIn: _openWalkIn,
             onOpenCashier: () => _openCashier(),
             onOpenCatalog: () => setState(() => _tab = 2),
+            onLock: () => setState(() => _unlocked = false),
             onSendReminderWa: (v, c, ev) {
               final rem = ref
                   .read(appStateProvider)
@@ -74,14 +72,12 @@ class _AutoPasPosAppState extends ConsumerState<AutoPasPosApp> {
                     title: 'Pengingat Ganti Oli',
                     customerName: c.name,
                     phoneWa: c.phoneWa,
-                    messageBuilder: (includeInvite) =>
-                        buildOilReminderWaMessage(
+                    message: buildOilReminderWaMessage(
                       customerName: c.name,
                       vehicleLabel: v.displayName,
                       plateNo: v.plateNo,
                       oilStatusLabel: ev.label,
                       targetSummary: target,
-                      includeAppInvite: includeInvite,
                     ),
                   ),
                 ),
@@ -93,7 +89,7 @@ class _AutoPasPosAppState extends ConsumerState<AutoPasPosApp> {
             onOpenCashierForQueue: _openCashier,
           ),
         2 => const P8CatalogStockScreen(),
-        _ => P9ReportsScreen(onBackToLauncher: widget.onBackToLauncher),
+        _ => const P9ReportsScreen(),
       },
       bottomNavigationBar: AutoPasBottomNav(
         currentIndex: _tab,

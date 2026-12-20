@@ -54,20 +54,29 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
 
   Future<void> _save() async {
     final name = _nameCtrl.text.trim();
-    final sku = _skuCtrl.text.trim();
+    final rawSku = _skuCtrl.text.trim();
     final price = parseIntDigits(_priceCtrl.text);
-    if (name.isEmpty || sku.isEmpty) {
-      setState(() => _error = 'Nama dan kode SKU wajib diisi.');
+    if (name.isEmpty) {
+      setState(() => _error = 'Nama item wajib diisi.');
       return;
     }
     if (price <= 0) {
       setState(() => _error = 'Masukkan harga yang lebih besar dari 0.');
       return;
     }
+    final prefix = switch (_type) {
+      CatalogItemType.service => 'JASA',
+      CatalogItemType.oil => 'OLI',
+      CatalogItemType.part => 'PART',
+    };
+    final autoSuffix = (DateTime.now().millisecondsSinceEpoch % 10000)
+        .toString()
+        .padLeft(4, '0');
+    final sku = rawSku.isEmpty ? '$prefix-$autoSuffix' : rawSku.toUpperCase();
     final item = CatalogItem(
       id: widget.existing?.id ??
           'cat-${DateTime.now().microsecondsSinceEpoch}',
-      sku: sku.toUpperCase(),
+      sku: sku,
       name: name,
       type: _type,
       price: price,
@@ -158,9 +167,9 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
                     Expanded(
                       child: AppInputField(
                         key: const Key('p10_sku'),
-                        label: 'Kode SKU',
+                        label: 'Kode SKU (opsional)',
                         controller: _skuCtrl,
-                        hint: 'SVC-SP-03',
+                        hint: 'Otomatis jika kosong',
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -218,7 +227,7 @@ class _P10AddItemScreenState extends ConsumerState<P10AddItemScreen> {
                   value: _isActive,
                   activeThumbColor: AutoPasColors.crimson,
                   title: Text(
-                    'Tampilkan di Kasir POS',
+                    'Tampilkan di Kasir',
                     style: bodyStyle(
                       size: 13.5,
                       weight: FontWeight.w600,

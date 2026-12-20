@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,17 @@ class P7SuccessScreen extends ConsumerWidget {
             transaction.nextOilTargetDate != null
         ? '${formatKm(transaction.nextOilTargetKm!)} atau ${formatDateId(transaction.nextOilTargetDate!)}'
         : null;
+
+    final message = buildReceiptWaMessage(
+      customerName: customer?.name ?? 'Pelanggan',
+      invoiceNo: transaction.invoiceNo,
+      vehicleLabel: vehicle?.displayName ?? '-',
+      plateNo: vehicle?.plateNo ?? '-',
+      odometerKm: transaction.odometerKm,
+      total: transaction.total,
+      paymentLabel: payLabel,
+      nextOilSummary: nextOil,
+    );
 
     return Scaffold(
       body: Column(
@@ -73,16 +85,6 @@ class P7SuccessScreen extends ConsumerWidget {
                       valueColor: AutoPasColors.safe),
                   const Hairline(),
                 ],
-                _row(
-                  'Sinkronisasi',
-                  customer?.hasAppAccount == true
-                      ? 'AutoPas Customer aktif'
-                      : 'Tanpa App (kirim WA)',
-                  valueColor: customer?.hasAppAccount == true
-                      ? AutoPasColors.safe
-                      : AutoPasColors.warn,
-                ),
-                const Hairline(),
                 if (nextOil != null)
                   Container(
                     width: double.infinity,
@@ -130,29 +132,40 @@ class P7SuccessScreen extends ConsumerWidget {
                             title: 'Kirim Nota WhatsApp',
                             customerName: customer?.name ?? 'Pelanggan',
                             phoneWa: customer?.phoneWa ?? '',
-                            messageBuilder: (includeInvite) =>
-                                buildReceiptWaMessage(
-                              customerName: customer?.name ?? 'Pelanggan',
-                              invoiceNo: transaction.invoiceNo,
-                              vehicleLabel: vehicle?.displayName ?? '-',
-                              plateNo: vehicle?.plateNo ?? '-',
-                              odometerKm: transaction.odometerKm,
-                              total: transaction.total,
-                              paymentLabel: payLabel,
-                              nextOilSummary: nextOil,
-                              includeAppInvite: includeInvite,
-                            ),
+                            message: message,
                           ),
                         ),
                       );
                     },
                   ),
                   const SizedBox(height: 8),
-                  AutoPasButton.outline(
-                    label: 'Selesai & Kembali ke Beranda',
-                    height: 46,
-                    onPressed: () =>
-                        Navigator.of(context).popUntil((r) => r.isFirst),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AutoPasButton.outline(
+                          label: 'Salin Nota',
+                          height: 46,
+                          onPressed: () async {
+                            await Clipboard.setData(
+                                ClipboardData(text: message));
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Nota disalin.')),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: AutoPasButton.ink(
+                          label: 'Selesai',
+                          height: 46,
+                          onPressed: () =>
+                              Navigator.of(context).popUntil((r) => r.isFirst),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

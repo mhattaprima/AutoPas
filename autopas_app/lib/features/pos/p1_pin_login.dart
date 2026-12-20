@@ -4,14 +4,9 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 class P1PinLoginScreen extends StatefulWidget {
-  const P1PinLoginScreen({
-    super.key,
-    required this.onUnlocked,
-    this.onBackToLauncher,
-  });
+  const P1PinLoginScreen({super.key, required this.onUnlocked});
 
   final VoidCallback onUnlocked;
-  final VoidCallback? onBackToLauncher;
 
   @override
   State<P1PinLoginScreen> createState() => _P1PinLoginScreenState();
@@ -62,33 +57,17 @@ class _P1PinLoginScreenState extends State<P1PinLoginScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (widget.onBackToLauncher != null)
-                      Flexible(
-                        child: InkWell(
-                          onTap: widget.onBackToLauncher,
-                          child: Text(
-                            '← Ganti Mode',
-                            overflow: TextOverflow.ellipsis,
-                            style: bodyStyle(
-                              size: 12,
-                              weight: FontWeight.w500,
-                              color: AutoPasColors.textMuted,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Expanded(
-                        child: Text(
-                          'AutoPas POS · Kasir TKR',
-                          overflow: TextOverflow.ellipsis,
-                          style: bodyStyle(
-                            size: 12,
-                            weight: FontWeight.w500,
-                            color: AutoPasColors.textMuted,
-                          ),
+                    Expanded(
+                      child: Text(
+                        'AutoPas · Kasir SMKN Pasirian',
+                        overflow: TextOverflow.ellipsis,
+                        style: bodyStyle(
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: AutoPasColors.textMuted,
                         ),
                       ),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'PIN demo: 123456',

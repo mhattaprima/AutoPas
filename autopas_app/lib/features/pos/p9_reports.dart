@@ -8,15 +8,13 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../data/oil_logic.dart';
 import '../../data/providers.dart';
-import '../customer/c7_receipt_detail.dart';
 import 'p7b_whatsapp_preview.dart';
+import 'receipt_detail_screen.dart';
 
 enum _DateFilter { all, today, week, custom }
 
 class P9ReportsScreen extends ConsumerStatefulWidget {
-  const P9ReportsScreen({super.key, this.onBackToLauncher});
-
-  final VoidCallback? onBackToLauncher;
+  const P9ReportsScreen({super.key});
 
   @override
   ConsumerState<P9ReportsScreen> createState() => _P9ReportsScreenState();
@@ -91,26 +89,14 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
       children: [
         V2TopBar(
           title: Text('Laporan & Pengingat', style: headingStyle(size: 22)),
-          trailing: widget.onBackToLauncher == null
-              ? Text(
-                  formatDateId(DateTime.now()),
-                  style: bodyStyle(
-                    size: 12,
-                    color: AutoPasColors.textMuted,
-                    tabular: true,
-                  ),
-                )
-              : InkWell(
-                  onTap: widget.onBackToLauncher,
-                  child: Text(
-                    'Ganti Mode',
-                    style: bodyStyle(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: AutoPasColors.crimson,
-                    ),
-                  ),
-                ),
+          trailing: Text(
+            formatDateId(DateTime.now()),
+            style: bodyStyle(
+              size: 12,
+              color: AutoPasColors.textMuted,
+              tabular: true,
+            ),
+          ),
         ),
         Container(
           width: double.infinity,
@@ -237,7 +223,7 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) =>
-                                    C7ReceiptDetailScreen(transaction: tx),
+                                    ReceiptDetailScreen(transaction: tx),
                               ),
                             );
                           },
@@ -260,7 +246,7 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${snap.vehicleById(tx.vehicleId)?.plateNo ?? '-'} · ${tx.paymentMethod == PaymentMethod.qris ? 'QRIS' : 'Tunai'} · ${formatDateTimeId(tx.paidAt)}',
+                                        '${snap.vehicleById(tx.vehicleId)?.plateNo ?? '-'} · ${snap.customerById(tx.customerId)?.name ?? '-'} · ${tx.paymentMethod == PaymentMethod.qris ? 'QRIS' : 'Tunai'} · ${formatDateTimeId(tx.paidAt)}',
                                         overflow: TextOverflow.ellipsis,
                                         style: bodyStyle(
                                           size: 12,
@@ -352,15 +338,13 @@ class _P9ReportsScreenState extends ConsumerState<P9ReportsScreen> {
                                     title: 'Pengingat Ganti Oli',
                                     customerName: entry.$2.name,
                                     phoneWa: entry.$2.phoneWa,
-                                    messageBuilder: (includeInvite) =>
-                                        buildOilReminderWaMessage(
+                                    message: buildOilReminderWaMessage(
                                       customerName: entry.$2.name,
                                       vehicleLabel: entry.$1.displayName,
                                       plateNo: entry.$1.plateNo,
                                       oilStatusLabel: entry.$4.label,
                                       targetSummary:
                                           '${formatKm(entry.$3.targetKm)} atau ${formatDateId(entry.$3.targetDate)}',
-                                      includeAppInvite: includeInvite,
                                     ),
                                   ),
                                 ),

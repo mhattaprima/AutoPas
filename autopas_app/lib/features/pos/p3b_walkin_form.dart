@@ -26,9 +26,20 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
   final _brandCtrl = TextEditingController(text: 'Toyota');
   final _modelCtrl = TextEditingController();
   final _complaintCtrl = TextEditingController();
-  bool _sendWa = true;
   bool _saving = false;
   String? _error;
+
+  void _prefillFromVehicle(Vehicle v, Customer? c) {
+    setState(() {
+      _nameCtrl.text = c?.name ?? '';
+      _waCtrl.text = c == null ? '' : c.phoneWa.replaceFirst(RegExp(r'^62'), '');
+      _plateCtrl.text = v.plateNo;
+      _brandCtrl.text = v.brand;
+      _modelCtrl.text = v.model;
+      _odoCtrl.text = '${v.lastOdometerKm}';
+      _error = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -64,9 +75,9 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
             model: _modelCtrl.text,
             odometerKm: parseIntDigits(_odoCtrl.text),
             complaint: _complaintCtrl.text.trim().isEmpty
-                ? 'Permintaan servis walk-in'
+                ? 'Servis umum'
                 : _complaintCtrl.text,
-            sendWaReminder: _sendWa,
+            sendWaReminder: true,
           );
       if (!mounted) return;
       if (goCashier && widget.onProceedToCashier != null) {
@@ -84,28 +95,83 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final snap = ref.watch(appStateProvider).value;
+    final vehicles = snap?.vehicles ?? const <Vehicle>[];
+
     return Scaffold(
       body: Column(
         children: [
           V2TopBar(
             showBack: true,
-            title: Text('Walk-in Tanpa App', style: headingStyle(size: 20)),
+            title: Text('Terima Mobil', style: headingStyle(size: 20)),
           ),
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                Container(
-                  color: AutoPasColors.tonal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
+                if (vehicles.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    color: AutoPasColors.tonal,
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pelanggan lama (ketuk untuk isi otomatis)',
+                          style: bodyStyle(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: AutoPasColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final v in vehicles) ...[
+                                Builder(builder: (_) {
+                                  final c = snap?.customerById(v.customerId);
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: InkWell(
+                                      onTap: () => _prefillFromVehicle(v, c),
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AutoPasColors.surface,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                          border: Border.all(
+                                              color: AutoPasColors.hairline),
+                                        ),
+                                        child: Text(
+                                          '${v.plateNo} · ${c?.name ?? '-'}',
+                                          style: bodyStyle(
+                                            size: 12,
+                                            weight: FontWeight.w600,
+                                            color: AutoPasColors.ink,
+                                            tabular: true,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Text(
-                    'Pelanggan tidak wajib mengunduh aplikasi. Nota & pengingat oli tetap tersinkron jika suatu hari login memakai nomor WA ini.',
-                    style: bodyStyle(size: 12, height: 1.4),
-                  ),
-                ),
+                  const Hairline(),
+                ],
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   child: Column(
@@ -179,21 +245,7 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                         hint: 'Ganti oli & cek rem',
                         maxLines: 2,
                       ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _sendWa,
-                        activeThumbColor: AutoPasColors.safe,
-                        title: Text(
-                          'Kirim pengingat oli via WA',
-                          style: bodyStyle(
-                            size: 13.5,
-                            weight: FontWeight.w600,
-                            color: AutoPasColors.ink,
-                          ),
-                        ),
-                        onChanged: (v) => setState(() => _sendWa = v),
-                      ),
+                      const SizedBox(height: 10),
                       if (_error != null) ...[
                         const SizedBox(height: 6),
                         Text(
@@ -205,9 +257,9 @@ class _P3bWalkInFormScreenState extends ConsumerState<P3bWalkInFormScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       AutoPasButton.outline(
-                        label: _saving ? 'Menyimpan...' : 'Simpan ke Antrian',
+                        label: _saving ? 'Menyimpan...' : 'Masukkan Antrian',
                         height: 46,
                         onPressed:
                             _saving ? null : () => _submit(goCashier: false),

@@ -20,6 +20,7 @@ class P8CatalogStockScreen extends ConsumerStatefulWidget {
 
 class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
   _CatalogFilter _filter = _CatalogFilter.all;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +30,18 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
     final svcCount =
         snap.catalog.where((c) => c.type == CatalogItemType.service).length;
     final lowCount = snap.catalog.where((c) => c.isLowStock).length;
+    final q = _query.trim().toLowerCase();
     final items = snap.catalog.where((c) {
-      return switch (_filter) {
+      final matchesFilter = switch (_filter) {
         _CatalogFilter.all => true,
         _CatalogFilter.service => c.type == CatalogItemType.service,
         _CatalogFilter.goods => c.tracksStock,
         _CatalogFilter.low => c.isLowStock,
       };
+      if (!matchesFilter) return false;
+      if (q.isEmpty) return true;
+      return c.name.toLowerCase().contains(q) ||
+          c.sku.toLowerCase().contains(q);
     }).toList();
 
     return Column(
@@ -53,16 +59,33 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
               );
             },
           ),
-          bottom: V2UnderlineTabs(
-            labels: [
-              'Semua (${snap.catalog.length})',
-              'Jasa ($svcCount)',
-              'Oli/Part',
-              'Tipis ($lowCount)',
+          bottom: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+                child: TextField(
+                  onChanged: (v) => setState(() => _query = v),
+                  style: bodyStyle(size: 13.5, color: AutoPasColors.ink),
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search_rounded,
+                        size: 19, color: AutoPasColors.textMuted),
+                    hintText: 'Cari layanan, oli, atau sparepart...',
+                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+              V2UnderlineTabs(
+                labels: [
+                  'Semua (${snap.catalog.length})',
+                  'Jasa ($svcCount)',
+                  'Oli/Part',
+                  'Tipis ($lowCount)',
+                ],
+                currentIndex: _CatalogFilter.values.indexOf(_filter),
+                onTap: (i) =>
+                    setState(() => _filter = _CatalogFilter.values[i]),
+              ),
             ],
-            currentIndex: _CatalogFilter.values.indexOf(_filter),
-            onTap: (i) =>
-                setState(() => _filter = _CatalogFilter.values[i]),
           ),
         ),
         Expanded(
@@ -116,8 +139,8 @@ class _P8CatalogStockScreenState extends ConsumerState<P8CatalogStockScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     item.tracksStock
-                                        ? '${item.sku} · ${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
-                                        : '${item.sku} · ${item.durationMin} menit · ${formatRupiah(item.price)}',
+                                        ? '${formatRupiah(item.price)}${item.isLowStock ? ' · Stok tipis' : ''}'
+                                        : '± ${item.durationMin} menit · ${formatRupiah(item.price)}',
                                     style: bodyStyle(
                                       size: 11.5,
                                       weight: item.isLowStock

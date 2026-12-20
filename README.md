@@ -1,59 +1,53 @@
-# AutoPas — Teaching Factory TKRO SMK Negeri Pasirian
+# AutoPas — Kasir Bengkel SMK Negeri Pasirian
 
-Ekosistem mobile app **AutoPas** (*Flutter + Supabase + `wa.me`*) terdiri dari dua aplikasi terpisah dalam satu basis kode:
+Aplikasi mobile **AutoPas** (*Flutter + Supabase + `wa.me`*) dirancang khusus untuk **pegawai/kasir Teaching Factory TKRO SMK Negeri Pasirian** (*Widya Margatama*). Aplikasi pelanggan terpisah tidak digunakan—pelanggan cukup menerima nota digital dan pengingat ganti oli langsung lewat **WhatsApp (`wa.me`)**.
 
-- **AutoPas POS** (wajib pegawai): antrian walk-in termasuk pelanggan **tanpa aplikasi**, kasir checkout Tunai/QRIS statis, manajemen katalog jasa/oli/sparepart beserta harga, laporan harian, dan pengiriman nota/pengingat oli lewat `wa.me`.
-- **AutoPas Customer** (opsional pelanggan): login nama + nomor WhatsApp, pengingat ganti oli (`+5.000 km / 6 bln` atau `+10.000 km / 12 bln`), update odometer manual, dan riwayat nota digital.
+## Fitur Utama (Fokus Pegawai)
+
+- **PIN Login Kasir (`P1`)**: akses cepat staf (demo: `123456`, Rizky Pratama).
+- **Beranda Operasional (`P2`)**: omzet hari ini, tombol utama `+ Transaksi Baru` dan `Terima Mobil`, ringkasan antrian/stok tipis, serta **pengingat ganti oli dengan tombol `WA` 1-tap**.
+- **Antrian Servis (`P3`) & Terima Mobil (`P3b`)**: filter `Menunggu / Dikerjakan / Selesai`, quick-pick pelanggan lama untuk isi form otomatis, tombol aksi jelas (`Mulai`, `Bayar →`, `Nota`, `WA`).
+- **Kasir 2 Langkah (`P4` → `P5`)**:
+  1. Pilih mobil pelanggan, cari layanan/oli/sparepart, tambah item dengan kontrol `− qty +`.
+  2. Cek odometer, pilih preset ganti oli (muncul otomatis jika ada oli di keranjang), diskon opsional, bayar Tunai/QRIS statis, lalu hitung kembalian.
+- **Nota & WhatsApp (`P7`, `P7b`, `ReceiptDetailScreen`)**: kirim nota dan pengingat ganti oli langsung ke `wa.me` (gratis) atau salin teks.
+- **Katalog & Stok CRUD (`P8`, `P10`)**: pencarian, filter kategori/stok tipis, tambah/edit/hapus item (konfirmasi hapus), quick `− qty +` stok, **SKU opsional** (dibuat otomatis jika dikosongkan).
+- **Laporan & Pengingat (`P9`)**: filter tanggal (`Semua`, `Hari Ini`, `7 Hari`, `Pilih Tanggal`), grafik rasio QRIS vs Tunai, riwayat transaksi lengkap dengan tanggal/jam & detail nota, serta tab `Perlu Diingatkan` dengan tombol `WA` 1-tap.
 
 ## Struktur Folder
 
 - `autopas_app/` — proyek Flutter (`android`, `web`)
-  - `lib/main.dart` — launcher demo gabungan (berbagi satu state POS & Customer)
-  - `lib/main_pos.dart` — entrypoint khusus APK/Web **AutoPas POS**
-  - `lib/main_customer.dart` — entrypoint khusus APK/Web **AutoPas Customer**
+  - `lib/main.dart` — entrypoint tunggal **AutoPas** (langsung masuk layar PIN kasir)
+  - `lib/features/pos/` — seluruh layar operasional pegawai
 - `supabase/schema.sql` — 7 tabel PostgreSQL, constraint, index, RLS, dan RPC `complete_pos_transaction`
 - `supabase/seed.sql` — data awal Teaching Factory SMKN Pasirian
 
-## Menjalankan Aplikasi (Mode Demo Lokal / Tanpa Supabase)
+## Menjalankan Aplikasi (Demo Lokal / Tanpa Supabase)
 
 ```powershell
 cd c:\AutoPas\autopas_app
 flutter pub get
-flutter run -t lib/main.dart         # Launcher POS + Customer
-flutter run -t lib/main_pos.dart     # Khusus POS
-flutter run -t lib/main_customer.dart # Khusus Customer
+flutter run -d chrome -t lib/main.dart   # Pratinjau cepat (DevTools F12 → 390×844)
+flutter run -t lib/main.dart             # Android / Emulator
 ```
 
-Kredensial demo:
-- **PIN Kasir POS (`P1`)**: `123456` (Rizky Pratama · Kasir TKR)
-- **OTP Customer (`C2`)**: `123456` (contoh akun tersambung: Budi Santoso, `0812-3456-7890`)
+PIN demo kasir: `123456`.
 
 ## Menghubungkan ke Supabase Live
 
 1. Buat project baru di [Supabase](https://supabase.com).
 2. Jalankan `supabase/schema.sql`, lalu `supabase/seed.sql` di **SQL Editor**.
-3. Jalankan Flutter dengan `--dart-define`:
+3. Jalankan atau build APK dengan `--dart-define`:
 
 ```powershell
 flutter run -t lib/main.dart `
   --dart-define=SUPABASE_URL=https://PROJECT_ID.supabase.co `
   --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
+
+flutter build apk --release -t lib/main.dart `
+  --dart-define=SUPABASE_URL=https://PROJECT_ID.supabase.co `
+  --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
-
-Untuk build APK terpisah:
-
-```powershell
-flutter build apk -t lib/main_pos.dart --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-flutter build apk -t lib/main_customer.dart --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-```
-
-## Jalur Upgrade WhatsApp (`wa.me` → Gateway Otomatis)
-
-Saat ini MVP memakai tautan gratis `https://wa.me/628...` (`Rp 0/bulan`) sehingga tidak butuh API key. Jika nanti ingin kirim OTP & pengingat oli otomatis dari server:
-
-1. Buat Supabase Edge Function `send-wa` yang memanggil **Fonnte** (murah/unofficial) atau **Meta WhatsApp Cloud API** (resmi).
-2. Ganti kode OTP demo di `lib/features/customer/c2_login_wa.dart` dengan pemanggilan Edge Function tersebut.
-3. Ganti kebijakan RLS demo di `supabase/schema.sql` dengan kebijakan berbasis `auth.uid()` / peran kasir.
 
 ## Pengujian
 

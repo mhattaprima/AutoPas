@@ -21,8 +21,8 @@ void main() {
     expect(isValidWaNumber('12345'), isFalse);
   });
 
-  test('buildWaUrl and receipt message toggle optional app invite', () {
-    final withInvite = buildReceiptWaMessage(
+  test('buildWaUrl and receipt message omit customer-app promotion', () {
+    final msg = buildReceiptWaMessage(
       customerName: 'Pak Slamet',
       invoiceNo: 'INV-20261220-006',
       vehicleLabel: 'Xenia 1.3 R MT',
@@ -31,22 +31,11 @@ void main() {
       total: 345000,
       paymentLabel: 'Tunai',
       nextOilSummary: '57.100 km atau 20 Jun 2027',
-      includeAppInvite: true,
-    );
-    final withoutInvite = buildReceiptWaMessage(
-      customerName: 'Pak Slamet',
-      invoiceNo: 'INV-20261220-006',
-      vehicleLabel: 'Xenia 1.3 R MT',
-      plateNo: 'N 1604 YK',
-      odometerKm: 52100,
-      total: 345000,
-      paymentLabel: 'Tunai',
-      includeAppInvite: false,
     );
 
-    expect(withInvite, contains('AutoPas Customer'));
-    expect(withInvite, contains('57.100 km'));
-    expect(withoutInvite, isNot(contains('AutoPas Customer')));
+    expect(msg, contains('INV-20261220-006'));
+    expect(msg, contains('57.100 km'));
+    expect(msg, isNot(contains('AutoPas Customer')));
 
     final uri = buildWaUrl(phone: '0812-3456-7890', message: 'Halo');
     expect(uri.host, 'wa.me');

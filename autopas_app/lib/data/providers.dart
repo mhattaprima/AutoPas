@@ -161,30 +161,6 @@ class CartNotifier extends Notifier<Map<String, int>> {
 final cartProvider =
     NotifierProvider<CartNotifier, Map<String, int>>(CartNotifier.new);
 
-class NullableStringNotifier extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void set(String? value) => state = value;
-}
-
-final activeCustomerIdProvider =
-    NotifierProvider<NullableStringNotifier, String?>(
-  NullableStringNotifier.new,
-);
-
-final activeVehicleIdProvider =
-    NotifierProvider<NullableStringNotifier, String?>(
-  NullableStringNotifier.new,
-);
-
-final activeCustomerProvider = Provider<Customer?>((ref) {
-  final id = ref.watch(activeCustomerIdProvider);
-  final snap = ref.watch(appStateProvider).value;
-  if (id == null || snap == null) return null;
-  return snap.customerById(id);
-});
-
 final posCashierProvider = Provider<String>((ref) => 'Rizky Pratama');
 
 /// Shared helper to resolve cart quantities into line items.

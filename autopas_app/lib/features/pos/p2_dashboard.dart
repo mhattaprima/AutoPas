@@ -16,6 +16,7 @@ class P2DashboardScreen extends ConsumerWidget {
     required this.onOpenCashier,
     required this.onSendReminderWa,
     required this.onOpenCatalog,
+    required this.onLock,
   });
 
   final VoidCallback onOpenQueue;
@@ -24,6 +25,7 @@ class P2DashboardScreen extends ConsumerWidget {
   final void Function(Vehicle vehicle, Customer customer, OilEvaluation eval)
       onSendReminderWa;
   final VoidCallback onOpenCatalog;
+  final VoidCallback onLock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,28 +78,40 @@ class P2DashboardScreen extends ConsumerWidget {
                 fit: BoxFit.contain,
               ),
               const SizedBox(width: 6),
-              const AutoPasWordmark(size: 22),
-              Flexible(
-                child: Text(
-                  ' · Kasir',
-                  overflow: TextOverflow.ellipsis,
-                  style: headingStyle(
-                    size: 17,
-                    weight: FontWeight.w400,
-                    color: AutoPasColors.textMuted,
-                  ),
+              const Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AutoPasWordmark(size: 21),
                 ),
               ),
             ],
           ),
-          trailing: Text(
-            formatDateId(DateTime.now()),
-            style: bodyStyle(
-              size: 12,
-              weight: FontWeight.w500,
-              color: AutoPasColors.textMuted,
-              tabular: true,
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                formatDateId(DateTime.now()),
+                style: bodyStyle(
+                  size: 12,
+                  weight: FontWeight.w500,
+                  color: AutoPasColors.textMuted,
+                  tabular: true,
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Kunci Kasir',
+                onPressed: onLock,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                icon: const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 18,
+                  color: AutoPasColors.textMuted,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -162,13 +176,13 @@ class P2DashboardScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: AutoPasButton.primary(
-                        label: 'Kasir POS',
+                        label: '+ Transaksi Baru',
                         onPressed: onOpenCashier,
                       ),
                     ),
                     const SizedBox(width: 10),
                     AutoPasButton.outline(
-                      label: '+ Walk-in',
+                      label: 'Terima Mobil',
                       expand: false,
                       onPressed: onOpenWalkIn,
                     ),
@@ -176,7 +190,7 @@ class P2DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const Hairline(),
-              _sectionHeader('Perlu Ganti Oli', '${dueOil.length} kendaraan'),
+              _sectionHeader('Pengingat Ganti Oli', '${dueOil.length} perlu WA'),
               const Hairline(),
               if (dueOil.isEmpty)
                 Padding(
@@ -185,7 +199,7 @@ class P2DashboardScreen extends ConsumerWidget {
                       style: bodyStyle(size: 13)),
                 )
               else
-                for (final entry in dueOil.take(2)) ...[
+                for (final entry in dueOil.take(3)) ...[
                   InkWell(
                     onTap: () => onSendReminderWa(entry.$1, entry.$2, entry.$3),
                     child: Padding(
@@ -195,44 +209,47 @@ class P2DashboardScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          SizedBox(
-                            width: 88,
-                            child: Text(
-                              entry.$1.plateNo,
-                              style: headingStyle(size: 15, tabular: true),
-                            ),
-                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  entry.$2.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: bodyStyle(
-                                    size: 13,
-                                    weight: FontWeight.w600,
-                                    color: AutoPasColors.ink,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      entry.$1.plateNo,
+                                      style: headingStyle(
+                                          size: 15, tabular: true),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        entry.$2.name,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: bodyStyle(
+                                          size: 13,
+                                          weight: FontWeight.w600,
+                                          color: AutoPasColors.ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  '${entry.$1.model} · ${formatKm(entry.$1.lastOdometerKm)}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: bodyStyle(
-                                    size: 11.5,
-                                    color: AutoPasColors.textMuted,
-                                    tabular: true,
-                                  ),
+                                const SizedBox(height: 3),
+                                StatusDotLabel.fromOilStatus(
+                                  entry.$3.status,
+                                  '${entry.$1.model} · ${entry.$3.label} (${formatKm(entry.$3.remainingKm)})',
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          StatusDotLabel.fromOilStatus(
-                            entry.$3.status,
-                            entry.$3.remainingKm <= 0
-                                ? '${entry.$3.remainingKm} km'
-                                : '${entry.$3.remainingKm} km',
+                          const SizedBox(width: 10),
+                          AutoPasButton.whatsapp(
+                            label: 'WA',
+                            icon: null,
+                            expand: false,
+                            height: 32,
+                            onPressed: () =>
+                                onSendReminderWa(entry.$1, entry.$2, entry.$3),
                           ),
                         ],
                       ),
@@ -277,7 +294,7 @@ class P2DashboardScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${q.source == QueueSource.walkinNoApp ? 'Tanpa App' : 'App'} · ${c?.name ?? '-'}',
+                                  '${c?.name ?? '-'} · ${v?.model ?? '-'}',
                                   overflow: TextOverflow.ellipsis,
                                   style: bodyStyle(
                                     size: 11.5,

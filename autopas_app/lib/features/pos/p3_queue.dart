@@ -7,6 +7,8 @@ import '../../core/wa.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import 'p7b_whatsapp_preview.dart';
+import 'receipt_detail_screen.dart';
 
 class P3QueueScreen extends ConsumerStatefulWidget {
   const P3QueueScreen({
@@ -48,7 +50,7 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
         V2TopBar(
           title: Text('Antrian Servis', style: headingStyle(size: 22)),
           trailing: AutoPasButton.primary(
-            label: '+ Walk-in',
+            label: '+ Terima Mobil',
             expand: false,
             height: 36,
             onPressed: widget.onAddWalkIn,
@@ -79,6 +81,14 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
                     final veh = snap.vehicleById(q.vehicleId);
                     final hh = q.createdAt.hour.toString().padLeft(2, '0');
                     final mm = q.createdAt.minute.toString().padLeft(2, '0');
+                    TransactionRecord? latestTx;
+                    if (q.status == QueueStatus.done) {
+                      final matching = snap.transactions
+                          .where((t) => t.vehicleId == q.vehicleId)
+                          .toList()
+                        ..sort((a, b) => b.paidAt.compareTo(a.paidAt));
+                      if (matching.isNotEmpty) latestTx = matching.first;
+                    }
 
                     return Padding(
                       padding: const EdgeInsets.symmetric(
@@ -103,14 +113,11 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '$hh:$mm · ${q.source == QueueSource.walkinNoApp ? 'Tanpa App' : 'App'}',
+                                      '$hh:$mm',
                                       style: bodyStyle(
                                         size: 11.5,
                                         weight: FontWeight.w600,
-                                        color: q.source ==
-                                                QueueSource.walkinNoApp
-                                            ? AutoPasColors.warn
-                                            : AutoPasColors.textMuted,
+                                        color: AutoPasColors.textMuted,
                                         tabular: true,
                                       ),
                                     ),
@@ -119,11 +126,27 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
                               ),
                               if (q.status != QueueStatus.done)
                                 AutoPasButton.primary(
-                                  label: 'Kasir →',
+                                  label: 'Bayar →',
                                   expand: false,
                                   height: 36,
                                   onPressed: () =>
                                       widget.onOpenCashierForQueue(q),
+                                )
+                              else if (latestTx != null)
+                                AutoPasButton.outline(
+                                  label: 'Nota',
+                                  expand: false,
+                                  height: 34,
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ReceiptDetailScreen(
+                                          transaction: latestTx!,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                             ],
                           ),
@@ -145,22 +168,24 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
                               tabular: true,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 8),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                cust == null
-                                    ? '-'
-                                    : formatWaDisplay(cust.phoneWa),
-                                style: headingStyle(
-                                  size: 12.5,
-                                  weight: FontWeight.w400,
-                                  color: AutoPasColors.textSecondary,
-                                  tabular: true,
+                              Expanded(
+                                child: Text(
+                                  cust == null
+                                      ? '-'
+                                      : formatWaDisplay(cust.phoneWa),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: headingStyle(
+                                    size: 12.5,
+                                    weight: FontWeight.w400,
+                                    color: AutoPasColors.textSecondary,
+                                    tabular: true,
+                                  ),
                                 ),
                               ),
-                              if (q.status == QueueStatus.waiting)
+                              if (q.status == QueueStatus.waiting) ...[
                                 AutoPasButton.outline(
                                   label: 'Mulai',
                                   expand: false,
@@ -169,6 +194,45 @@ class _P3QueueScreenState extends ConsumerState<P3QueueScreen> {
                                       .read(appStateProvider.notifier)
                                       .updateQueueStatus(
                                           q.id, QueueStatus.working),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              if (cust != null)
+                                AutoPasButton.whatsapp(
+                                  label: 'WA',
+                                  icon: null,
+                                  expand: false,
+                                  height: 32,
+                                  onPressed: () {
+                                    final msg = latestTx != null
+                                        ? buildReceiptWaMessage(
+                                            customerName: cust.name,
+                                            invoiceNo: latestTx.invoiceNo,
+                                            vehicleLabel:
+                                                veh?.displayName ?? '-',
+                                            plateNo: veh?.plateNo ?? '-',
+                                            odometerKm: latestTx.odometerKm,
+                                            total: latestTx.total,
+                                            paymentLabel:
+                                                latestTx.paymentMethod ==
+                                                        PaymentMethod.qris
+                                                    ? 'QRIS'
+                                                    : 'Tunai',
+                                          )
+                                        : 'Halo ${cust.name},\nUpdate dari *Bengkel AutoPas — SMKN Pasirian* untuk ${veh?.displayName ?? 'kendaraan Anda'} (${veh?.plateNo ?? '-'}): ${q.status == QueueStatus.done ? 'servis sudah selesai dan siap diambil.' : 'kendaraan sedang dalam antrian/pengerjaan.'}';
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            P7bWhatsappPreviewScreen(
+                                          title: 'Hubungi Pelanggan',
+                                          customerName: cust.name,
+                                          phoneWa: cust.phoneWa,
+                                          message: msg,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                             ],
                           ),

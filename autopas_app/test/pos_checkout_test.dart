@@ -10,7 +10,7 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('POS checkout P4 -> P5 -> P6 underpayment -> P7 -> P7b WA preview',
+  testWidgets('POS checkout P4 -> P5 underpayment -> P7 -> P7b WA preview',
       (tester) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2.0;
@@ -32,8 +32,8 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    // Open P4
-    await tester.tap(find.text('Kasir POS'));
+    // Open P4 (Kasir 1/2)
+    await tester.tap(find.text('+ Transaksi Baru'));
     await tester.pumpAndSettle();
 
     // Select Jasa Ganti Oli (65k) + Fastron Techno 10W-40 (235k) + Filter Oli (45k) = 345k
@@ -56,15 +56,13 @@ void main() {
 
     expect(find.text('Rp 345.000'), findsOneWidget);
 
-    await tester.tap(find.text('Lanjut →'));
+    await tester.tap(find.text('Lanjut Bayar →'));
     await tester.pumpAndSettle();
 
     // P5 preview should show 69.550 km (Avanza 64550 + 5000)
     expect(find.textContaining('69.550 km'), findsOneWidget);
-    await tester.tap(find.text('Lanjut Pembayaran →'));
-    await tester.pumpAndSettle();
 
-    // P6 underpayment disables finish button
+    // Underpayment disables finish button
     await tester.tap(find.text('Rp 300rb'));
     await tester.pumpAndSettle();
     final finishBtn = tester.widget<ElevatedButton>(
@@ -91,6 +89,7 @@ void main() {
 
     expect(find.textContaining('INV-'), findsOneWidget);
     expect(find.textContaining('69.550 km'), findsOneWidget);
-    expect(find.textContaining('Sertakan ajakan install'), findsOneWidget);
+    expect(find.textContaining('AutoPas Customer'), findsNothing);
+    expect(find.textContaining('Sertakan ajakan install'), findsNothing);
   });
 }

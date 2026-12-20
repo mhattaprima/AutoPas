@@ -1,6 +1,6 @@
 # Design System — AutoPas v2 (Papan Tarif & Jadwal Bengkel)
 
-Status: **Seluruh 20 layar FigCraft Page 5** (`05 · Redesign v2 · Papan Tarif`) **dan kode Flutter** (`autopas_app/`) **telah disinkronkan penuh.**
+Status: **AutoPas v3 (fokus pegawai, tanpa aplikasi pelanggan) aktif di kode Flutter (`autopas_app/`) dan FigCraft Page 6 (`06 · AutoPas Staff v3`).** Page 5 (`05 · Redesign v2 · Papan Tarif`) dipertahankan sebagai arsip referensi.
 
 ## Visual Direction
 
@@ -19,7 +19,7 @@ Terang, kontras tinggi untuk ruang bengkel semi-outdoor siang hari (SMKN Pasiria
 | `ink.secondary` | `#3D3D38` | Teks pendukung (`QRIS/Tunai`, nomor telepon, aturan) |
 | `ink.muted` | `#5C5B55` | Meta baris, tanggal, tab tidak aktif (`>=6:1` di `#F7F6F2`) |
 | `accent.crimson` | `#C81E24` | Aksi utama (CTA), tab & nav aktif, status lewat jadwal oli |
-| `state.warn` | `#92400E` | Segera ganti oli (`1–1.000 km` / `1–30 hari`), stok tipis, tag `Tanpa App` (`>=5.9:1` di `#EFECE5`) |
+| `state.warn` | `#92400E` | Segera ganti oli (`1–1.000 km` / `1–30 hari`), stok tipis (`>=5.9:1` di `#EFECE5`) |
 | `state.safe` | `#166534` | Lunas, aman, aksi WhatsApp (`>=6.0:1` di `#EFECE5`) |
 
 ## Typography
@@ -45,3 +45,4 @@ Terang, kontras tinggi untuk ruang bengkel semi-outdoor siang hari (SMKN Pasiria
   4. Tanpa pil status warna-warni berlomba—gunakan titik status `7px` + teks semantik.
   5. Kontrol identik di seluruh baris katalog (`P4`: stepper `− qty +` saat dipilih, `+ Tambah` pada jalur kanan yang sama saat belum dipilih).
   6. Filter tab `P3` akurat (`Dikerjakan (2)` hanya menampilkan mobil yang sedang dikerjakan).
+  7. Tanpa istilah aplikasi pelanggan (`AutoPas Customer`, `Tanpa App`, `Ganti Mode`).

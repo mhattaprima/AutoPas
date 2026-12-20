@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -9,9 +8,10 @@ import '../../core/wa.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import 'p7b_whatsapp_preview.dart';
 
-class C7ReceiptDetailScreen extends ConsumerWidget {
-  const C7ReceiptDetailScreen({super.key, required this.transaction});
+class ReceiptDetailScreen extends ConsumerWidget {
+  const ReceiptDetailScreen({super.key, required this.transaction});
 
   final TransactionRecord transaction;
 
@@ -37,7 +37,6 @@ class C7ReceiptDetailScreen extends ConsumerWidget {
       total: transaction.total,
       paymentLabel: payLabel,
       nextOilSummary: nextOil,
-      includeAppInvite: false,
     );
 
     return Scaffold(
@@ -158,36 +157,41 @@ class C7ReceiptDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const Hairline(),
-          Padding(
+          const Hairline(anchor: true),
+          Container(
+            color: AutoPasColors.surface,
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
             child: SafeArea(
               top: false,
               child: Column(
                 children: [
+                  AutoPasButton.whatsapp(
+                    label: 'Kirim Nota via WhatsApp',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => P7bWhatsappPreviewScreen(
+                            title: 'Kirim Nota WhatsApp',
+                            customerName: customer?.name ?? 'Pelanggan',
+                            phoneWa: customer?.phoneWa ?? '',
+                            message: summaryText,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
                   AutoPasButton.outline(
-                    label: 'Salin Ringkasan Nota',
+                    label: 'Salin Nota',
                     height: 46,
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: summaryText));
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Ringkasan nota disalin.')),
+                          const SnackBar(content: Text('Nota disalin.')),
                         );
                       }
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  AutoPasButton.whatsapp(
-                    label: 'Hubungi Bengkel via WA',
-                    onPressed: () async {
-                      final uri = buildWaUrl(
-                        phone: customer?.phoneWa ?? '6281234567890',
-                        message: summaryText,
-                      );
-                      await launchUrl(uri,
-                          mode: LaunchMode.externalApplication);
                     },
                   ),
                 ],
