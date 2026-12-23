@@ -25,7 +25,7 @@ Aplikasi mobile **AutoPas** (*Flutter + Supabase + `wa.me`*) dirancang khusus un
 ## Menjalankan Aplikasi (Demo Lokal / Tanpa Supabase)
 
 ```powershell
-cd c:\AutoPas\autopas_app
+cd autopas_app
 flutter pub get
 flutter run -d chrome -t lib/main.dart   # Pratinjau cepat (DevTools F12 → 390×844)
 flutter run -t lib/main.dart             # Android / Emulator
@@ -52,7 +52,13 @@ flutter build apk --release -t lib/main.dart `
 ## Pengujian
 
 ```powershell
-cd c:\AutoPas\autopas_app
+cd autopas_app
 flutter analyze
 flutter test
 ```
+
+## Arsitektur Database & Catatan Keamanan (MVP)
+
+- **Skema PostgreSQL (`supabase/schema.sql`):** terdiri dari 7 tabel ternormalisasi dengan `CHECK` constraint (format nomor WhatsApp, tahun kendaraan, odometer non-negatif), indeks pencarian, relasi foreign key, serta fungsi transaksi atomik RPC `complete_pos_transaction`.
+- **Row Level Security (RLS):** seluruh tabel sudah mengaktifkan RLS. Untuk tahap **MVP / demo lokal**, policy masih bersifat permisif (`using (true) with check (true)`) agar kasir dapat mencoba alur end-to-end tanpa setup akun staf. Untuk **deploy produksi**, policy wajib diperketat berbasis autentikasi staf (`auth.uid()`) dan pembagian peran (`kasir` / `admin`).
+- **Kredensial:** gunakan `--dart-define` saat build/run; jangan commit `SUPABASE_URL` atau key sensitif ke repositori.
